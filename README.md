@@ -14,6 +14,11 @@ This repository is the deliberately product-neutral foundation for a Cardano DeF
 | ContractsLibrary integration | Next phase |
 | Product and business model | Pending strategic definition |
 
+## Team
+
+- [@florenciasombra](https://github.com/florenciasombra)
+- [@exauherrera](https://github.com/exauherrera)
+
 ## Quick path
 
 ### Prerequisites
