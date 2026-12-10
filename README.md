@@ -16,6 +16,7 @@ This repository is the deliberately product-neutral foundation for a Cardano DeF
 
 ## Team
 
+- [@gonzalogomezprojects](https://github.com/gonzalogomezprojects)
 - [@florenciasombra](https://github.com/florenciasombra)
 - [@exauherrera](https://github.com/exauherrera)
 
