@@ -1,8 +1,10 @@
-# ADA Escrow frontend component
+# Cardano service payment frontend component
 
 This component carries the React/Vite application, its Express API, visual
 assets, oracle-feed scripts, and the browser-extension source migrated from the
-`ADA-Escrow` application. Run it from the repository root with
+`ADA-Escrow` application. The current payment core is the ContractsLibrary
+Linear Vesting adapter in `off-chain/`; this legacy screen has not yet been
+rewired to that service flow. Run it from the repository root with
 `just -f frontend/Justfile dev`; `build`, `test`, and `clean` are standalone
 component targets. The root `just build` and `just test` also include this
 component. Install dependencies with Bun using the checked-in `bun.lock`.

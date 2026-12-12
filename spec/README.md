@@ -21,11 +21,9 @@ choosing one.
 
 ## Documents
 
-- [`PRODUCT.md`](PRODUCT.md): Escrow ADA/USD product brief, MVP acceptance
-  criteria, open decisions, and delivery evidence checklist. Criteria are not
-  claims of implementation or completion.
-- [`ada-usd-escrow.md`](ada-usd-escrow.md): current Aiken/MeshJS implementation
-  of the ADA-only, USD-priced, single-deliverable test-network protocol and its
-  known limits.
+- [`PRODUCT.md`](PRODUCT.md): current ContractsLibrary linear-vesting service
+  payment scope and hackathon evidence checklist.
+- [`ada-usd-escrow.md`](ada-usd-escrow.md): archived first product direction;
+  not the active protocol or deployment target.
 - [`giftcard.md`](giftcard.md): the gift-card example protocol shipped with the
   generated project; retained as scaffold reference, not the product target.

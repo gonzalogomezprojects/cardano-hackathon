@@ -1,4 +1,8 @@
-# ADA/USD single-deliverable escrow
+# Archived: ADA/USD single-deliverable escrow
+
+> This was the initial product direction. The active MVP now uses
+> ContractsLibrary Linear Vesting for time-based service payments; this escrow
+> specification is retained as history and is not the current delivery scope.
 
 This document describes the first protocol slice in code. It is a test-network
 demo, not a production-ready escrow. Dispute resolution and a safe terminal
