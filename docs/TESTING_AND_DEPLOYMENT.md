@@ -7,7 +7,7 @@ It does not claim that the wallet flow or Preprod transaction path is complete.
 ## Current gate
 
 The generated blueprint is Git-ignored and is not shipped in a fresh clone. The
-current Aiken source passes 13 checks and builds `escrow.escrow.spend` alongside
+current Aiken source passes 17 checks and builds `escrow.escrow.spend` alongside
 the GiftCard validators; this was verified with Aiken 1.1.24. Run the build
 before bundling so the off-chain package consumes this source-generated
 blueprint. The escrow UI transaction actions remain disabled, and the current
@@ -20,6 +20,24 @@ builds, the generated blueprint contains `.escrow.spend`, the off-chain package
 bundles that exact blueprint, and the CIP-30 UI uses that built package. Until
 then, the commands below are setup and verification steps, not proof of a live
 escrow deployment.
+
+## TODO before final delivery
+
+- [ ] Run `just test` in a supported Linux, WSL2, or Docker environment and
+  capture a passing devnet result. On this Windows host, Yaci did not start:
+  its npm distribution is unsupported and the Docker attempt could not bind
+  host port 3001.
+- [ ] Add and pass an escrow-specific devnet end-to-end scenario. Cover client
+  funding, worker delivery, client release, and refund after the deadline; the
+  current chain integration scenario exercises GiftCard only.
+- [ ] Complete the CIP-30 wallet flow in the frontend and verify the service
+  escrow actions against the active validators and generated blueprint.
+- [ ] Rehearse the complete flow on Preprod with test ADA and a fresh oracle NFT.
+  Record verified script addresses, policy IDs, and relevant transaction IDs in
+  the project README.
+- [ ] Verify the documented single-command Preprod frontend setup and
+  `.env.example`, then rerun the build and all tests before selecting the final
+  submission commit.
 
 ## 1. Prepare a reproducible development environment
 
