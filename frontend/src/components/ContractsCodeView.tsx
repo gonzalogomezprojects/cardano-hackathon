@@ -19,6 +19,7 @@ import {
 import { AIKEN_AND_MESH_SOURCE_FILES } from '../data/aikenSourceFiles';
 import {
   AIKEN_CHECK_RESULTS,
+  AIKEN_CHECK_RESULTS_RUN,
   DEPLOYMENT_STATUS,
   LEGACY_CONTRACT_STATUSES,
 } from '../data/contractDisplayStatus';
@@ -58,16 +59,14 @@ const GROUPS: SourceCodeFile['group'][] = [
 ];
 
 const TEST_DESCRIPTIONS: Record<string, string> = {
-  conversion_usd_500_a_lovelace:
-    '$500 USD a $0.50/ADA produce exactamente 1,000,000,000 lovelace sin aritmética de punto flotante.',
-  release_absorbe_caida_12_porciento:
-    'Caída de ADA (-12%): Trabajador recibe $500 USD exactos, Tesorería 1% y Cliente recupera excedente.',
-  refund_despues_de_deadline:
-    'validity_range.lower_bound > deadline_posix devuelve el 100% del UTxO bloqueado al cliente.',
-  preprod_validator_release_split_ok:
-    'Validador Preprod sin parámetros verifica firma del cliente y pagos exactos a Trabajador y Tesorería.',
-  preprod_validator_refund_ok:
-    'Validador Preprod aprueba reembolso íntegro cuando el rango de validez supera deadline_posix.',
+  validator_accepts_worker_delivery_and_preserves_escrow:
+    'Deliver firmado por el worker; el escrow permanece bloqueado.',
+  validator_rejects_delivery_without_worker_signature:
+    'Rechaza Deliver cuando falta la firma del worker.',
+  validator_rejects_refund_before_deadline:
+    'Rechaza Refund antes del deadline.',
+  validator_accepts_usd_release_with_fresh_oracle_reference:
+    'Acepta Release en USD con una referencia de oráculo vigente.',
 };
 
 export function ContractsCodeView({
@@ -593,11 +592,13 @@ export function ContractsCodeView({
           <div className="flex items-center gap-2.5">
             <Play className="h-4 w-4 text-[#456AC3]" />
             <p className="font-mono text-xs font-semibold text-[#222222]">
-              Resultado real de <span className="text-[#456AC3]">aiken check</span> (Aiken v1.1.7+e2fb28b) — 5 pruebas aprobadas, 0 fallidas
+              Última ejecución local · Aiken v{AIKEN_CHECK_RESULTS_RUN.version} · {AIKEN_CHECK_RESULTS_RUN.date} · {AIKEN_CHECK_RESULTS_RUN.scenarioCount} escenarios del spend handler de escrow · paquete {AIKEN_CHECK_RESULTS_RUN.packageTests}/{AIKEN_CHECK_RESULTS_RUN.packageTests}
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-xs font-bold text-[#008A05]">PASS (5/5)</span>
+            <span className="font-mono text-xs font-bold text-[#008A05]">
+              PASS ({AIKEN_CHECK_RESULTS_RUN.packageTests}/{AIKEN_CHECK_RESULTS_RUN.packageTests})
+            </span>
             <button
               type="button"
               onClick={() => setShowCheckResults((prev) => !prev)}
@@ -607,6 +608,10 @@ export function ContractsCodeView({
             </button>
           </div>
         </div>
+
+        <p className="text-[11px] text-[#6A6A6A]">
+          {AIKEN_CHECK_RESULTS_RUN.errors} errores · {AIKEN_CHECK_RESULTS_RUN.warnings} advertencias · Ejecución local; no representa transacciones reales ni una prueba en Preprod.
+        </p>
 
         {showCheckResults && (
           <div className="divide-y divide-[#EBEBEB] border-t border-[#EBEBEB]">
