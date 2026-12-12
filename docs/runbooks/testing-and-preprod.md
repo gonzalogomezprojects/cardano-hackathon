@@ -12,8 +12,11 @@ the GiftCard validators; this was verified with Aiken 1.1.24. Run the build
 before bundling so the off-chain package consumes this source-generated
 blueprint. The escrow UI transaction actions remain disabled, and the current
 devnet integration test is a GiftCard round trip, not an escrow test. The
-frontend and local-chain end-to-end checks have not yet passed in this Windows
-environment. Do not use the archived legacy blueprint for the new escrow ABI.
+frontend type-check and production build pass, but its CIP-30 transaction flow
+is not implemented. The aggregate `just test` has not passed end to end on this
+Windows host: Yaci's npm distribution is unsupported, and the Docker fallback
+could not bind host port 3001. Do not use the archived legacy blueprint for the
+new escrow ABI.
 
 The real-wallet flow can move to Preprod only after the active Aiken source
 builds, the generated blueprint contains `.escrow.spend`, the off-chain package

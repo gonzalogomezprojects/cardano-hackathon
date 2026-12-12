@@ -1,7 +1,7 @@
 # Gift card protocol
 
-> Example specification for the gift-card protocol shipped with this project.
-> Replace it with the specification of your own protocol.
+> Scaffold reference only. The active product is the ADA/USD service escrow;
+> do not use this example as its protocol specification.
 
 ## Overview
 

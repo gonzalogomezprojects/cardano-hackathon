@@ -53,9 +53,10 @@ required signer for each action.
 
 ## Current limits
 
-- No frontend is included in this repository. The off-chain package exposes
-  browser-safe MeshJS builders; an application must provide its wallet, chain
-  provider, configured oracle NFT, and confirmation tracking.
+- The frontend is currently a demo and its transaction actions are disabled.
+  The off-chain package exposes browser-safe MeshJS builders; a future wallet
+  flow must provide CIP-30 signing, a chain provider, the configured oracle
+  NFT, and confirmation tracking.
 - Oracle authenticity depends on the configured NFT policy/name and the
   deployment's oracle publisher. Configure and verify those values for each
   network; a UI quote alone is not trusted by the validator.
