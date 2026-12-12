@@ -50,12 +50,12 @@ un criterio cumplido.
 
 | Criterio | Evidencia a incorporar | Estado |
 |---|---|---|
-| Innovación | Demo que compara ADA fijo con USD liquidado en ADA y muestra sobrante y faltante; no afirmar exclusividad. | Por verificar |
-| Aplicación real | Caso de un encargo freelance, dos roles y un entregable; entrevistas como evidencia solo si ocurrieron. | Por verificar |
-| Ejecución técnica | Build y tests desde un clon limpio, tests propios del validador y demo de punta a punta en Preprod. | Por verificar |
-| Grado de finalización | Frontend reproducible con un comando, ejemplo de entorno sin secretos, límites de lo implementado y flujos alcanzables. | Por verificar |
-| Seguridad | Tests de autorización y conservación de fondos, cálculo y redondeo y destinatarios correctos; rechazo ante depósito insuficiente o cotización inválida cuando corresponda. Sin secretos ni fondos reales. | Por verificar |
-| Uso de herramientas | Primer commit de cardano-init; identificar el uso específico de ContractsLibrary y qué código es propio o reutilizado. | Por verificar |
+| Innovación | Demo que compara ADA fijo con USD liquidado en ADA y muestra sobrante y faltante; no afirmar exclusividad. | Propuesta implementada en el modelo de escrow; utilidad con usuarios por validar. |
+| Aplicación real | Caso de un encargo freelance, dos roles y un entregable; entrevistas como evidencia solo si ocurrieron. | Caso definido; no hay entrevistas verificadas. |
+| Ejecución técnica | Build y tests desde un clon limpio, tests propios del validador y demo de punta a punta en Preprod. | Parcial: off-chain typecheck y 7 tests pasan; integración omitida. Build y tests Aiken y E2E Preprod pendientes. |
+| Grado de finalización | Frontend reproducible con un comando, ejemplo de entorno sin secretos, límites de lo implementado y flujos alcanzables. | Incompleto: la UI conserva el demo y las acciones reales siguen deshabilitadas. |
+| Seguridad | Tests de autorización y conservación de fondos, cálculo y redondeo y destinatarios correctos; rechazo ante depósito insuficiente o cotización inválida cuando corresponda. Sin secretos ni fondos reales. | No verificada: falta ejecutar tests Aiken y el flujo E2E; no usar fondos reales. |
+| Uso de herramientas | Primer commit de cardano-init; identificar el uso específico de ContractsLibrary y qué código es propio o reutilizado. | Parcial: scaffold de `cardano-init` confirmado en `15923e4`; no hay integración de ContractsLibrary. |
 
 ## Checklist de publicación y envío
 
