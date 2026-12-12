@@ -9,6 +9,46 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const BLOCKFROST_PREPROD_ORIGIN = 'https://cardano-preprod.blockfrost.io/api/v0';
+const BLOCKFROST_PROXY_URL = '/api/blockfrost';
+
+type CardanoPublicConfig = {
+  supported: boolean;
+  network: string;
+  networkId: number | null;
+  providerUrl: typeof BLOCKFROST_PROXY_URL;
+  oracleNftPolicyId: string | null;
+  oracleNftAssetNameHex: string | null;
+  reason: string | null;
+};
+
+function getCardanoPublicConfig(): CardanoPublicConfig {
+  const network = (process.env.CARDANO_NETWORK ?? 'preview').trim().toLowerCase();
+  const networkId = network === 'mainnet' ? 1 : network === 'preview' || network === 'preprod' ? 0 : null;
+  const policyId = (process.env.ORACLE_NFT_POLICY_ID ?? '').trim().toLowerCase();
+  const assetNameHex = (process.env.ORACLE_NFT_ASSET_NAME_HEX ?? '').trim().toLowerCase();
+  const hasBlockfrostKey = Boolean(process.env.BLOCKFROST_PREPROD_API_KEY?.trim());
+
+  let reason: string | null = null;
+  if (network !== 'preprod') {
+    reason = 'Set CARDANO_NETWORK=preprod in the root .env to enable this frontend provider.';
+  } else if (!hasBlockfrostKey) {
+    reason = 'BLOCKFROST_PREPROD_API_KEY is not configured on the server.';
+  } else if (!/^[0-9a-f]{56}$/.test(policyId)) {
+    reason = 'ORACLE_NFT_POLICY_ID must be a 28-byte hex policy id in the root .env.';
+  } else if (!/^(?:[0-9a-f]{2})+$/.test(assetNameHex)) {
+    reason = 'ORACLE_NFT_ASSET_NAME_HEX must be a non-empty, even-length hex asset name in the root .env.';
+  }
+
+  return {
+    supported: reason === null,
+    network,
+    networkId,
+    providerUrl: BLOCKFROST_PROXY_URL,
+    oracleNftPolicyId: /^[0-9a-f]{56}$/.test(policyId) ? policyId : null,
+    oracleNftAssetNameHex: /^(?:[0-9a-f]{2})+$/.test(assetNameHex) ? assetNameHex : null,
+    reason,
+  };
+}
 
 // Strict SSRF allowlist for Cardano Preprod Blockfrost v0 endpoints only.
 const ALLOWED_GET_PATTERNS: RegExp[] = [
@@ -78,20 +118,23 @@ async function createApp() {
     next();
   });
 
+  // Public frontend config only. Provider credentials remain on this server.
+  app.get('/api/cardano/config', (_req: Request, res: Response) => {
+    res.json(getCardanoPublicConfig());
+  });
+
   // Status check for Blockfrost Preprod configuration (never leaks secrets)
   app.get('/api/preprod/status', (_req: Request, res: Response) => {
-    const configured = Boolean(process.env.BLOCKFROST_PREPROD_API_KEY?.trim());
+    const publicConfig = getCardanoPublicConfig();
     res.json({
-      configured,
+      configured: publicConfig.supported,
       network: 'cardano-preprod',
       explorerBaseUrl: 'https://preprod.cardanoscan.io',
       faucetUrl: 'https://docs.cardano.org/cardano-testnets/tools/faucet',
+      reason: publicConfig.reason,
     });
   });
 
-  const ORACLE_POLICY_ID = 'a89ad2381ac6dd6bad359827fc4a5ee0f5ec92f1d838e0441aac71c5';
-  const ORACLE_ASSET_NAME_HEX = '4144415f5553445f4f5241434c45';
-  const ORACLE_UNIT = `${ORACLE_POLICY_ID}${ORACLE_ASSET_NAME_HEX}`;
   const ORACLE_MAX_AGE_MS = 300_000;
 
   app.get('/api/oracle/latest', async (_req: Request, res: Response) => {
@@ -101,10 +144,17 @@ async function createApp() {
       return;
     }
 
+    const publicConfig = getCardanoPublicConfig();
+    if (!publicConfig.supported || !publicConfig.oracleNftPolicyId || !publicConfig.oracleNftAssetNameHex) {
+      res.status(503).json({ error: 'OracleNotConfigured', reason: publicConfig.reason });
+      return;
+    }
+    const oracleUnit = `${publicConfig.oracleNftPolicyId}${publicConfig.oracleNftAssetNameHex}`;
+
     try {
       const headers = { project_id: apiKey, Accept: 'application/json' };
 
-      const addrRes = await fetch(`${BLOCKFROST_PREPROD_ORIGIN}/assets/${ORACLE_UNIT}/addresses`, { headers });
+      const addrRes = await fetch(`${BLOCKFROST_PREPROD_ORIGIN}/assets/${oracleUnit}/addresses`, { headers });
       if (!addrRes.ok) throw new Error(`Blockfrost /assets fallo (${addrRes.status})`);
       const holders = (await addrRes.json()) as Array<{ address: string; quantity: string }>;
       const holder = holders.find((h) => BigInt(h.quantity) >= 1n);
@@ -114,7 +164,7 @@ async function createApp() {
       }
 
       const utxoRes = await fetch(
-        `${BLOCKFROST_PREPROD_ORIGIN}/addresses/${holder.address}/utxos/${ORACLE_UNIT}`,
+        `${BLOCKFROST_PREPROD_ORIGIN}/addresses/${holder.address}/utxos/${oracleUnit}`,
         { headers },
       );
       if (!utxoRes.ok) throw new Error(`Blockfrost /utxos fallo (${utxoRes.status})`);
@@ -142,8 +192,8 @@ async function createApp() {
 
       const ageMs = Date.now() - Number(updatedAtPosix);
       res.json({
-        policyId: ORACLE_POLICY_ID,
-        assetNameHex: ORACLE_ASSET_NAME_HEX,
+        policyId: publicConfig.oracleNftPolicyId,
+        assetNameHex: publicConfig.oracleNftAssetNameHex,
         utxoRef: `${latest.tx_hash}#${latest.output_index}`,
         txHash: latest.tx_hash,
         outputIndex: latest.output_index,
