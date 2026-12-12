@@ -4,9 +4,10 @@ import { getVerifiedAdaPrice } from './oraclePriceFeed.ts';
 
 const ORACLE_ASSET_NAME = 'ADA_USD_ORACLE';
 const ORACLE_ASSET_NAME_HEX = Buffer.from(ORACLE_ASSET_NAME, 'utf8').toString('hex');
-const HEARTBEAT_MS = 180_000; // 3 minutos (el contrato expira a los 5 min)
-const DEVIATION_THRESHOLD = 0.005; // 0.5% de desvío dispara actualización inmediata
-const CHECK_INTERVAL_MS = 30_000;
+const CONFIRM_TIMEOUT_MS = 120_000;
+
+// --init: único modo que mintea el NFT del oráculo. Se corre a mano, una sola vez.
+const INIT_MODE = process.argv.includes('--init');
 
 function buildOracleDatum(priceUsdMicros: bigint, updatedAtPosix: bigint): Core.PlutusData {
   const fields = new Core.PlutusList();
@@ -30,8 +31,7 @@ async function main() {
   const privateKeyHex = process.env.ORACLE_PRIVATE_KEY?.trim();
 
   if (!apiKey || !privateKeyHex) {
-    console.error('Faltan BLOCKFROST_PREPROD_API_KEY u ORACLE_PRIVATE_KEY en tu .env');
-    process.exit(1);
+    throw new Error('Faltan BLOCKFROST_PREPROD_API_KEY u ORACLE_PRIVATE_KEY.');
   }
 
   const provider = new Blockfrost({
@@ -56,67 +56,62 @@ async function main() {
   const unit = Core.AssetId(`${policyId}${ORACLE_ASSET_NAME_HEX}`);
 
   console.log('=== ADA-ESCROW ORACLE PUBLISHER (PREPROD) ===');
+  console.log('Modo           :', INIT_MODE ? 'INIT (mintea el NFT)' : 'PUBLICAR (una vez)');
   console.log('Oracle Address :', oracleAddress.toBech32());
   console.log('Policy ID      :', policyId);
   console.log('Asset Name Hex :', ORACLE_ASSET_NAME_HEX);
 
-  let lastPublishedPrice: number | null = null;
-  let lastPublishedAt = 0;
+  const feed = await getVerifiedAdaPrice();
 
-  const tick = async () => {
-    try {
-      const feed = await getVerifiedAdaPrice();
-      const now = Date.now();
-      const elapsed = now - lastPublishedAt;
-      const deviation =
-        lastPublishedPrice !== null
-          ? Math.abs(feed.priceUsd - lastPublishedPrice) / lastPublishedPrice
-          : 1;
+  const utxos = await wallet.getUnspentOutputs();
+  const existingOracleUtxo = utxos.find(
+    (u) => (u.output().amount().multiasset()?.get(unit) ?? 0n) >= 1n
+  );
 
-      if (lastPublishedPrice !== null && deviation < DEVIATION_THRESHOLD && elapsed < HEARTBEAT_MS) {
-        console.log(
-          `[Skip] $${feed.priceUsd} (desvío ${(deviation * 100).toFixed(2)}%, hace ${Math.round(elapsed / 1000)}s)`
-        );
-        return;
-      }
+  const datum = buildOracleDatum(feed.priceUsdMicros, feed.updatedAtPosix);
+  const oracleValue = new Core.Value(2_000_000n, new Map([[unit, 1n]]));
 
-      const utxos = await wallet.getUnspentOutputs();
-      const existingOracleUtxo = utxos.find((u) => (u.output().amount().multiasset()?.get(unit) ?? 0n) >= 1n);
+  let txBuilder = blaze.newTransaction();
 
-      const datum = buildOracleDatum(feed.priceUsdMicros, feed.updatedAtPosix);
-      const oracleValue = new Core.Value(2_000_000n, new Map([[unit, 1n]]));
-
-      let txBuilder = blaze.newTransaction();
-
-      if (!existingOracleUtxo) {
-        console.log('[Init] Minteando NFT oficial del Oráculo en Preprod...');
-        txBuilder = txBuilder
-          .addMint(policyId, new Map([[Core.AssetName(ORACLE_ASSET_NAME_HEX), 1n]]))
-          .provideScript(policyScript);
-      } else {
-        txBuilder = txBuilder.addInput(existingOracleUtxo);
-      }
-
-      const tx = await txBuilder
-        .payAssets(oracleAddress, oracleValue, datum)
-        .complete();
-
-      const signed = await blaze.signTransaction(tx);
-      const txHash = await blaze.provider.postTransactionToChain(signed);
-
-      lastPublishedPrice = feed.priceUsd;
-      lastPublishedAt = now;
-
-      console.log(`[OK] Precio publicado: $${feed.priceUsd} (${feed.sourcesUsed.join(', ')})`);
-      console.log(`     TxHash  : ${txHash}`);
-      console.log(`     UTxO Ref: ${txHash}#0`);
-    } catch (err) {
-      console.error('[Error en ciclo del oráculo]:', err instanceof Error ? err.message : err);
+  if (INIT_MODE) {
+    if (existingOracleUtxo) {
+      throw new Error('El NFT del oráculo ya existe: --init mintearía un segundo. Abortando.');
     }
-  };
+    console.log('[Init] Minteando NFT oficial del Oráculo en Preprod...');
+    txBuilder = txBuilder
+      .addMint(policyId, new Map([[Core.AssetName(ORACLE_ASSET_NAME_HEX), 1n]]))
+      .provideScript(policyScript);
+  } else {
+    if (!existingOracleUtxo) {
+      throw new Error(
+        'No se encontró el UTxO del oráculo. Puede ser retraso de indexación de Blockfrost; ' +
+          'si es la primera vez, correr con --init.'
+      );
+    }
+    txBuilder = txBuilder.addInput(existingOracleUtxo);
+  }
 
-  await tick();
-  setInterval(tick, CHECK_INTERVAL_MS);
+  const tx = await txBuilder.payAssets(oracleAddress, oracleValue, datum).complete();
+  const signed = await blaze.signTransaction(tx);
+  const txHash = await blaze.provider.postTransactionToChain(signed);
+  console.log(`[Enviada] TxHash: ${txHash}`);
+
+  // VERIFICAR en la doc de Blaze: nombre y firma exactos de este método.
+  const confirmed = await blaze.provider.awaitTransactionConfirmation(
+    txHash,
+    CONFIRM_TIMEOUT_MS
+  );
+  if (!confirmed) {
+    throw new Error(`Sin confirmación on-chain en ${CONFIRM_TIMEOUT_MS / 1000}s: ${txHash}`);
+  }
+
+  console.log(`[OK] Precio publicado: $${feed.priceUsd} (${feed.sourcesUsed.join(', ')})`);
+  console.log(`     UTxO Ref: ${txHash}#0`);
 }
 
-main();
+main()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error('[Error del oráculo]:', err instanceof Error ? err.message : err);
+    process.exit(1);
+  });

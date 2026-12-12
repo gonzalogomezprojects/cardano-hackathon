@@ -1,10 +1,11 @@
-# Kept disabled until the oracle NFT policy is checked against the canonical
-# escrow validator and the Preprod publishing secrets are approved.
+# Manual trigger only (no schedule yet). Repository secrets are set
+# (BLOCKFROST_PREPROD_API_KEY, ORACLE_PRIVATE_KEY). Add the schedule back only
+# after the team agrees on freshness and runs a single publisher.
 name: Oracle Publisher (Preprod)
 
 on:
-  schedule:
-    - cron: '*/5 * * * *'
+  #schedule:
+   # - cron: '*/30 * * * *'
   workflow_dispatch:
 
 concurrency:
@@ -14,6 +15,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -25,9 +27,9 @@ jobs:
         working-directory: frontend
         run: bun install --frozen-lockfile
 
-      - name: Run Oracle Publisher (4.5 min window)
+      - name: Publish oracle price
         working-directory: frontend
         env:
           BLOCKFROST_PREPROD_API_KEY: ${{ secrets.BLOCKFROST_PREPROD_API_KEY }}
           ORACLE_PRIVATE_KEY: ${{ secrets.ORACLE_PRIVATE_KEY }}
-        run: timeout 270 bun scripts/oraclePublisher.ts || true
+        run: bun scripts/oraclePublisher.ts
