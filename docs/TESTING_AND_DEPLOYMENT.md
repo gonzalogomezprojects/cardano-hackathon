@@ -1,29 +1,4 @@
-# Archived escrow runbook — vesting test status
-
-> The instructions below were written for the earlier ADA/USD escrow and are
-> retained as historical notes. They are not deployment instructions for the
-> current ContractsLibrary Linear Vesting product. Do not deploy the archived
-> escrow validator for the active MVP.
-
-## Current ContractsLibrary verification
-
-The off-chain adapter pins `@contracts-library/meshjs` 0.2.0 and delegates lock,
-claim, and recovery transaction parts to the library. From `off-chain/`, run:
-
-```bash
-npm ci
-npm test
-npm run typecheck
-npm run build
-```
-
-The current unit suite covers service schedule construction and calls to the
-ContractsLibrary builders. The devnet suite is still the old GiftCard test; an
-end-to-end vesting lock, partial claim, and recovery rehearsal remains required
-before Preprod. The frontend is also still the legacy demo and is not wired to
-this vesting adapter.
-
-The product is now documented in [`../spec/PRODUCT.md`](../spec/PRODUCT.md).
+# Testing and Preprod Runbook
 
 This guide is for the ADA-only escrow for one freelance service and one
 deliverable. It separates local checks from the later public Preprod rehearsal.

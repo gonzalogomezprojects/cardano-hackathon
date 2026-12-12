@@ -1,7 +1,7 @@
 {
   "name": "cardano-off-chain",
   "version": "0.0.0",
-  "description": "Off-chain ContractsLibrary service vesting and legacy GiftCard bindings for Cardano",
+  "description": "Off-chain ADA/USD escrow and GiftCard bindings for cardano — importable as a library",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -31,9 +31,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@contracts-library/meshjs": "0.2.0",
     "@meshsdk/core": "2.0.1",
-    "@meshsdk/core-cst": "2.0.1",
     "dotenv": "^16.4.0"
   },
   "devDependencies": {
