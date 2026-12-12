@@ -1,25 +1,31 @@
 # Protocol specification
 
-This folder holds the **specification** of cardano: what the protocol
-does and why it is safe, written as plain text (Markdown) for people to read.
-Nothing in it is executed or built.
+This folder holds the protocol and product specifications for cardano. These
+Markdown documents describe product intent, acceptance criteria, and protocol
+rules; they are not executed or built.
 
-Use it to design a change before writing validators, and to review changes
-against: if the code and the spec disagree, one of them is wrong.
+Use the product brief to guide scope and acceptance. Treat its criteria as
+unverified until implementation and evidence show they pass. Use the protocol
+specifications to design validator changes and review them against code. If
+code and a specification disagree, flag the discrepancy instead of silently
+choosing one.
 
 ## Conventions
 
-- One document per protocol or feature (e.g. `giftcard.md`). Add new ones next
-  to it and list them below.
-- Each document describes **actors**, **assets**, **validators** (parameters,
-  datum, redeemer, and the rules they enforce), **transactions** (inputs,
-  outputs, mint), and the **invariants** the protocol must keep.
-- Keep the spec in step with the code: a pull request that changes a validator
-  updates its spec in the same change.
+- Keep one document per protocol or feature.
+- Each protocol document should describe actors, assets, validators,
+  transactions, and invariants.
+- Keep protocol specifications in step with validator changes.
 - Formal, machine-checked specifications belong to the formal-methods
-  component, not here. This folder is the human-readable source of intent.
+  component, not here.
 
 ## Documents
 
+- [`PRODUCT.md`](PRODUCT.md): Escrow ADA/USD product brief, MVP acceptance
+  criteria, open decisions, and delivery evidence checklist. Criteria are not
+  claims of implementation or completion.
+- [`ada-usd-escrow.md`](ada-usd-escrow.md): current Aiken/MeshJS implementation
+  of the ADA-only, USD-priced, single-deliverable test-network protocol and its
+  known limits.
 - [`giftcard.md`](giftcard.md): the gift-card example protocol shipped with the
-  generated project. Replace it with your own protocol's spec.
+  generated project; retained as scaffold reference, not the product target.
