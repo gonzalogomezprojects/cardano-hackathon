@@ -1,0 +1,33 @@
+# Kept disabled until the oracle NFT policy is checked against the canonical
+# escrow validator and the Preprod publishing secrets are approved.
+name: Oracle Publisher (Preprod)
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: oracle-publisher
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: bun install --frozen-lockfile
+
+      - name: Run Oracle Publisher (4.5 min window)
+        working-directory: frontend
+        env:
+          BLOCKFROST_PREPROD_API_KEY: ${{ secrets.BLOCKFROST_PREPROD_API_KEY }}
+          ORACLE_PRIVATE_KEY: ${{ secrets.ORACLE_PRIVATE_KEY }}
+        run: timeout 270 bun scripts/oraclePublisher.ts || true

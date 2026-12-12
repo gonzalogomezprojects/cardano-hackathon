@@ -1,6 +1,8 @@
-# Oráculo ADA/USD — Especificación e Implementación (Cardano Preprod)
+# Oráculo ADA/USD — Especificación y estado de migración
 
-Este documento detalla la arquitectura, el modelo de seguridad y el despliegue en **Cardano Preprod** del oráculo de precios **ADA/USD** utilizado por los contratos inteligentes de `ADA-Escrow`.
+Este documento conserva la arquitectura del oráculo ADA/USD del proyecto `ADA-Escrow` y describe su traslado a este repositorio.
+
+> **Estado actual:** el código del publicador se conserva en `frontend/scripts/oraclePublisher.ts` y el agregador de precios en `frontend/scripts/oraclePriceFeed.ts`. El workflow adaptado está en `.github/workflows/oracle-publisher.yml.disabled`, por lo que GitHub Actions no lo ejecuta. El publicador firma y envía transacciones a Preprod; antes de activarlo hay que comprobar que la policy ID derivada de `ORACLE_PRIVATE_KEY` coincide con `ORACLE_NFT_POLICY_ID`, con el asset name y con los parámetros del validador canónico `on-chain/validators/escrow.ak`. Los valores de despliegue de este documento vienen del proyecto de origen y no se han vuelto a verificar en la red.
 
 ---
 
@@ -8,13 +10,15 @@ Este documento detalla la arquitectura, el modelo de seguridad y el despliegue e
 
 En el modelo eUTxO de Cardano, los validadores son estrictamente deterministas y no pueden realizar llamadas HTTP externas. Para resolver el precio de liquidación en USD sin generar contención de UTxOs:
 
-1. **Publicación Off-Chain (`scripts/oraclePublisher.ts`):** Un servicio en TypeScript (Bun + Blaze SDK) consulta múltiples exchanges, calcula un precio verificado y actualiza un UTxO público en Cardano Preprod con un **`InlineDatum`** (`OraclePriceDatum`).
+1. **Publicación Off-Chain (`frontend/scripts/oraclePublisher.ts`):** Un servicio en TypeScript (Bun + Blaze SDK) consulta múltiples exchanges, calcula un precio verificado y actualiza un UTxO público en Cardano Preprod con un **`InlineDatum`** (`OraclePriceDatum`).
 2. **Autenticidad mediante NFT (Anti-Spoofing):** El UTxO del oráculo porta exactamente **1 NFT oficial** (`ADA_USD_ORACLE`) minteado bajo un Native Script atado a la clave del operador del oráculo.
-3. **Lectura sin Contención (CIP-31):** El validador de Aiken (`aiken-contracts/lib/ada_escrow/oracle.ak`) inspecciona `tx.reference_inputs`, localiza el UTxO con el NFT oficial y extrae el precio sin consumir el UTxO.
+3. **Lectura sin Contención (CIP-31):** El validador activo de Aiken (`on-chain/validators/escrow.ak`) inspecciona `tx.reference_inputs`, localiza el UTxO con el NFT configurado y extrae el precio sin consumir el UTxO.
 
 ---
 
-## 2. Despliegue Activo en Cardano Preprod
+## 2. Despliegue registrado en el proyecto de origen
+
+La tabla siguiente se conserva como referencia del repositorio anterior; su estado actual en Preprod no se ha comprobado durante esta migración.
 
 | Parámetro | Valor |
 | :--- | :--- |
@@ -31,7 +35,7 @@ En el modelo eUTxO de Cardano, los validadores son estrictamente deterministas y
 
 ## 3. Formato On-Chain y Validación en Aiken
 
-Definido en `aiken-contracts/lib/ada_escrow/types.ak` y validado en `aiken-contracts/lib/ada_escrow/oracle.ak`:
+El dato se define en `on-chain/validators/escrow.ak` y lo valida el mismo módulo:
 
 ```aiken
 pub type OraclePriceDatum {
@@ -53,9 +57,9 @@ pub type OraclePriceDatum {
 
 ## 4. Agregador Multi-Fuente y Estrategia de Actualización
 
-- **Fuentes (`scripts/oraclePriceFeed.ts`):** Consulta en paralelo a **Binance, Kraken, Coinbase y CoinGecko**.
+- **Fuentes (`frontend/scripts/oraclePriceFeed.ts`):** Consulta en paralelo a **Binance, Kraken, Coinbase y CoinGecko**.
 - **Quórum y Mediana:** Exige al menos **3 fuentes activas**, calcula la mediana y descarta cualquier *outlier* que se desvíe más de un **5%** respecto a la mediana inicial.
-- **Disparadores (`scripts/oraclePublisher.ts`):** El bot verifica el precio cada 30 segundos y publica un nuevo UTxO on-chain si:
+- **Disparadores (`frontend/scripts/oraclePublisher.ts`):** El bot verifica el precio cada 30 segundos y publica un nuevo UTxO on-chain si:
   - El precio varía **≥ 0.5%** respecto a la última publicación (protección contra arbitraje de latencia), o
   - Transcurrieron **3 minutos** (*heartbeat*, manteniendo el dato siempre por debajo del límite de 5 minutos del contrato).
 
@@ -77,37 +81,37 @@ pub type OraclePriceDatum {
 
 ## 6. Ejecución Local del Bot Publicador
 
-1. Configurar las variables en `.env` (nunca subir este archivo al repositorio):
+1. Configurar estas variables como variables de entorno locales o secretos (nunca subir claves al repositorio):
 
    ```env
    BLOCKFROST_PREPROD_API_KEY=preprodXXXXXXXXXXXXXXXXXXXX
    ORACLE_PRIVATE_KEY=<clave_privada_ed25519_hex_64_caracteres>
    ```
 
-2. Instalar dependencias y correr el publicador con Bun:
+2. Desde la raíz del repositorio, instalar las dependencias del frontend y correr el publicador con Bun:
 
    ```bash
-   bun install
-   bun scripts/oraclePublisher.ts
+   bun install --cwd frontend --frozen-lockfile
+   bun frontend/scripts/oraclePublisher.ts
    ```
 
 ---
 
 ## 7. Consumo Dinámico (Backend + Frontend) y Tests
 
-* **Endpoint Dinámico (`GET /api/oracle/latest` en `server.ts`):** Consulta Blockfrost Preprod por el NFT oficial (`Policy ID + Asset Name`), localiza el UTxO vivo actual sin depender de hashes hardcodeados, decodifica el `InlineDatum` CBOR y devuelve `utxoRef`, `priceUsd`, `ageMs` e `isFresh` (< 5 min).
-* **Integración Frontend (`src/hooks/useAdaOracle.ts`):** Realiza polling cada 15 segundos a `/api/oracle/latest` para mantener actualizado el `oracleUtxoRef` real de Preprod y usar el precio on-chain cuando está fresco, con fallback automático a WebSockets/REST de exchanges.
-* **Tests Unitarios en Aiken (`aiken-contracts/lib/ada_escrow/oracle.ak`):** Validados con `aiken check` (8/8 tests pasando), incluyendo pruebas negativas sobre `is_fresh` que rechazan precios vencidos (> 5 min), timestamps futuros y ventanas de validez infinitas.
+* **Endpoint (`frontend/server.ts`, `GET /api/oracle/latest`):** Consulta Blockfrost Preprod por el NFT configurado (`Policy ID + Asset Name`), busca su UTxO vivo, decodifica el datum y devuelve `utxoRef`, `priceUsd`, `ageMs` e `isFresh` (< 5 min).
+* **Integración Frontend (`frontend/src/hooks/useAdaOracle.ts`):** Consulta periódicamente `/api/oracle/latest` y conserva el fallback de precios públicos para la demo. El valor mostrado no autoriza transacciones.
+* **Tests Aiken:** La documentación del proyecto de origen registra 8/8 tests de oráculo. No se volvieron a ejecutar durante esta migración; hay que correr `aiken check` al instalar Aiken y regenerar el blueprint activo.
 
 ---
 
 ## 8. Automatización en la Nube (GitHub Actions)
 
-Para mantener el precio fresco en Preprod sin depender de una máquina local, el publicador corre automáticamente mediante `.github/workflows/oracle-publisher.yml`:
+El workflow del proyecto de origen y su adaptación para este repo se conservan desactivados (`legacy-source/ADA-Escrow/.github/workflows/oracle-publisher.yml.disabled` y `.github/workflows/oracle-publisher.yml.disabled`). La adaptación apunta al directorio `frontend/`; no se ejecutará hasta que alguien la active explícitamente tras verificar la policy y los secretos.
 
 * **Frecuencia:** Cron cada 5 minutos (`*/5 * * * *`) con una ventana de ejecución de 4.5 minutos (`timeout 270`) para publicar y cerrar prolijo antes del siguiente ciclo.
 * **Control de concurrencia:** Grupo `oracle-publisher` (`cancel-in-progress: false`) para evitar que dos instancias intenten gastar el mismo UTxO del NFT al mismo tiempo.
-* **Secrets requeridos en GitHub (Settings → Secrets → Actions):**
+* **Secrets requeridos en GitHub (Settings → Secrets → Actions) si se activa:**
   * `BLOCKFROST_PREPROD_API_KEY`
   * `ORACLE_PRIVATE_KEY`
-* **Disparo manual:** Soporta `workflow_dispatch` desde la pestaña **Actions**.
+* **Disparo manual:** La definición conservada contempla `workflow_dispatch` desde la pestaña **Actions**.

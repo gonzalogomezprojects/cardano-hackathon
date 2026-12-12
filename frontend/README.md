@@ -37,11 +37,21 @@ lookup; neither is used to authorize a release in this UI. Server-only values
 belong in the repository root `.env`; do not put provider keys in Vite `VITE_`
 variables.
 
-The original GitHub Actions oracle-publisher workflow is preserved under
-`legacy-source/ADA-Escrow/.github/workflows/` with a `.disabled` suffix. It is
-not enabled here: the source workflow submitted transactions on a schedule.
-The publisher script is reference code and should not be run until its policy,
-keys, network, and explicit publishing process are reviewed.
+## Oracle publisher
+
+The ADA/USD publisher and multi-source price feed are preserved in
+`scripts/oraclePublisher.ts` and `scripts/oraclePriceFeed.ts`. The upstream
+workflow remains archived under `legacy-source/ADA-Escrow/.github/workflows/`;
+an adapted workflow for this repository is at
+`.github/workflows/oracle-publisher.yml.disabled`. Neither workflow runs here.
+
+The publisher signs and submits real Preprod transactions. Before activating
+the adapted workflow, verify that the policy ID derived from `ORACLE_PRIVATE_KEY`
+matches `ORACLE_NFT_POLICY_ID`, `ORACLE_NFT_ASSET_NAME_HEX`, and the parameters
+used by the canonical validator in `on-chain/validators/escrow.ak`. The GitHub
+secrets it needs are `BLOCKFROST_PREPROD_API_KEY` and `ORACLE_PRIVATE_KEY`.
+Never commit either secret. The bot must be verified against the active
+blueprint before it is used.
 
 ## Browser extension
 
