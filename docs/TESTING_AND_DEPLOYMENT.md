@@ -6,12 +6,14 @@ It does not claim that the wallet flow or Preprod transaction path is complete.
 
 ## Current gate
 
-The checked-in generated blueprint currently contains GiftCard validators and
-does not contain a validator title ending in `.escrow.spend`. The escrow UI
-transaction actions are disabled, and the current devnet integration test is a
-GiftCard round trip, not an escrow test. Aiken and Bun are not installed in the
-current development environment; frontend dependencies are also absent. Do not
-use the archived legacy blueprint for the new escrow ABI.
+The generated blueprint is Git-ignored and is not shipped in a fresh clone. The
+current Aiken source passes 13 checks and builds `escrow.escrow.spend` alongside
+the GiftCard validators; this was verified with Aiken 1.1.24. Run the build
+before bundling so the off-chain package consumes this source-generated
+blueprint. The escrow UI transaction actions remain disabled, and the current
+devnet integration test is a GiftCard round trip, not an escrow test. The
+frontend and local-chain end-to-end checks have not yet passed in this Windows
+environment. Do not use the archived legacy blueprint for the new escrow ABI.
 
 The real-wallet flow can move to Preprod only after the active Aiken source
 builds, the generated blueprint contains `.escrow.spend`, the off-chain package
@@ -21,7 +23,8 @@ escrow deployment.
 
 ## 1. Prepare a reproducible development environment
 
-Use WSL2 Ubuntu for the full local-chain workflow. Git Bash can provide the
+Use WSL2 Ubuntu for the full local-chain workflow. On Windows, start Docker
+Desktop and wait for its Linux engine before using Yaci. Git Bash can provide the
 POSIX shell needed by the generated Justfiles, but Yaci DevKit's npm
 distribution does not support Windows; use its Docker distribution or run it
 inside WSL2. Install the versions recorded in the root README: Node.js
