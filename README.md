@@ -1,6 +1,6 @@
 # Cardano DevX Hackathon 2026 — development base
 
-This repository contains the Escrow ADA/USD MVP, built on a scaffold generated with [`cardano-init`](https://github.com/input-output-hk/cardano-init) and wiring **Aiken**, **MeshJS**, and **Yaci DevKit** together. The product brief, acceptance criteria, open decisions, and delivery evidence checklist are in [`spec/PRODUCT.md`](spec/PRODUCT.md). The brief describes intended behavior; it does not assert that those criteria are already implemented.
+This repository contains the Escrow ADA/USD MVP, built on a scaffold generated with [`cardano-init`](https://github.com/input-output-hk/cardano-init) and wiring **Aiken**, **MeshJS**, and **Yaci DevKit** together. The product brief, acceptance criteria, open decisions, and delivery evidence checklist are in [`docs/spec/PRODUCT.md`](docs/spec/PRODUCT.md). The brief describes intended behavior; it does not assert that those criteria are already implemented.
 
 ## Source provenance
 
@@ -29,7 +29,7 @@ the product flow, proposed business model, risks, and current readiness.
 | Escrow devnet E2E | Pending; the existing integration scenario covers GiftCard, not escrow |
 | Preprod escrow flow | Not ready: no verified CIP-30 flow, escrow E2E, or deployed escrow/oracle IDs; UI transaction actions remain disabled |
 | ContractsLibrary | Evaluated, not used: Linear Vesting does not match service approval, delivery evidence, or ADA/USD settlement; rationale below |
-| Product brief | Captured in [`spec/PRODUCT.md`](spec/PRODUCT.md); implementation evidence remains to be verified |
+| Product brief | Captured in [`docs/spec/PRODUCT.md`](docs/spec/PRODUCT.md); implementation evidence remains to be verified |
 
 ## Team
 
@@ -74,7 +74,7 @@ cardano/
 ├── frontend/     React demo and Express API; legacy Preprod writes disabled
 ├── devnet/       Yaci DevKit lifecycle and devnet smoke test
 ├── blueprint/    Shared CIP-57 Plutus blueprint build output
-├── spec/         Protocol specification in plain Markdown
+├── docs/spec/    Product and protocol specifications in plain Markdown
 ├── Justfile      Root build/test/clean orchestration
 ├── .env          Shared connection seam; no secrets
 └── AGENTS.md     Engineering and component contract
@@ -155,7 +155,7 @@ The repository is being prepared against the published [Cardano DevX Hackathon r
 - frontend component with its own build, type-check, and dev commands;
 - no instructions aimed at influencing human or automated evaluation.
 
-The ADA/USD service escrow scope is documented in [`spec/PRODUCT.md`](spec/PRODUCT.md), and the protocol slice and its limits are in [`spec/ada-usd-escrow.md`](spec/ada-usd-escrow.md). We evaluated ContractsLibrary 0.2.0; its published Linear Vesting schedule releases funds by time and does not support client approval, delivery evidence, ADA/USD oracle settlement, or top-up. We therefore do not use it for this service escrow and retain the purpose-built Aiken validator and MeshJS builders. This documents an evaluated tool choice; it is not a claim that ContractsLibrary is integrated. The frontend remains a demo, is not wired to the MeshJS transaction builders, and has no verified customer validation. No escrow IDs are deployed. Only test-network funds are in scope; dispute and abandoned-agreement recovery are unresolved.
+The ADA/USD service escrow scope is documented in [`docs/spec/PRODUCT.md`](docs/spec/PRODUCT.md), and the protocol slice and its limits are in [`docs/spec/ada-usd-escrow.md`](docs/spec/ada-usd-escrow.md). We evaluated ContractsLibrary 0.2.0; its published Linear Vesting schedule releases funds by time and does not support client approval, delivery evidence, ADA/USD oracle settlement, or top-up. We therefore do not use it for this service escrow and retain the purpose-built Aiken validator and MeshJS builders. This documents an evaluated tool choice; it is not a claim that ContractsLibrary is integrated. The frontend remains a demo, is not wired to the MeshJS transaction builders, and has no verified customer validation. No escrow IDs are deployed. Only test-network funds are in scope; dispute and abandoned-agreement recovery are unresolved.
 
 ## Roadmap
 

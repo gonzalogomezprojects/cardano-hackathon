@@ -32,7 +32,7 @@ cardano/
 ├── frontend/                   # React/Vite demo, Express API, and browser extension source
 ├── devnet/                     # Yaci DevKit — local throwaway chain
 ├── blueprint/                  # CIP-57 Plutus blueprint (plutus.json lands here after on-chain build)
-├── spec/                       # Protocol specification (plain Markdown, not executed)
+├── docs/spec/                  # Product and protocol specs (plain Markdown, not executed)
 ├── legacy-source/              # Archived upstream reference; never used as build input
 └── README.md
 ```
@@ -76,13 +76,13 @@ no on-chain source directly. The generated blueprint and `.env` remain the
 integration seams. Its old Preprod transaction path is disabled pending a
 rewire to the current MeshJS package and the shared blueprint.
 
-## Specification (`spec/`)
+## Specification (`docs/spec/`)
 
-`spec/` holds the protocol's specification as plain Markdown: actors, assets, validators, transactions and invariants. It is the statement of intent the code is reviewed against. **Read the relevant spec before changing a validator or transaction, and update it in the same change.** If the code and the spec disagree, flag it rather than silently picking one.
+`docs/spec/` holds the product and protocol specifications as plain Markdown: actors, assets, validators, transactions and invariants. It is the statement of intent the code is reviewed against. **Read the relevant spec before changing a validator or transaction, and update it in the same change.** If the code and the spec disagree, flag it rather than silently picking one.
 
 ## The worked example
 
-Every generated project ships the **same** worked example — a **gift card**: a one-shot minting policy that mints a unique token gated by a specific UTxO, plus a `redeem` validator that releases a locked gift when the token is burned. On- and off-chain sides share the same parameter ABI through the blueprint, which is why the project builds and its tests pass out of the box. Use it as the template for real logic; replace it, don't accrete around it. Its human-readable specification, when present, is under [`spec/`](spec/).
+Every generated project ships the **same** worked example — a **gift card**: a one-shot minting policy that mints a unique token gated by a specific UTxO, plus a `redeem` validator that releases a locked gift when the token is burned. On- and off-chain sides share the same parameter ABI through the blueprint, which is why the project builds and its tests pass out of the box. Use it as the template for real logic; replace it, don't accrete around it. Its human-readable specification, when present, is under [`docs/spec/`](docs/spec/).
 
 ## Cardano knowledge: use cardano-dev-skills
 
