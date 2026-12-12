@@ -2,7 +2,6 @@ use aiken/collection/list
 use aiken/crypto.{VerificationKeyHash}
 use aiken/interval.{Finite, Interval}
 use aiken/primitive/bytearray
-use aiken/collection/list.{List}
 use cardano/address.{Address, from_script, from_verification_key}
 use cardano/assets.{from_lovelace, lovelace_of, quantity_of}
 use cardano/transaction.{Input, InlineDatum, NoDatum, Output, OutputReference, Transaction, find_input}
@@ -71,7 +70,7 @@ validator escrow(oracle_nft_policy: ByteArray, oracle_nft_name: ByteArray) {
         expect Some(end) = finite_upper(tx.validity_range)
 
         let locked_lovelace = lovelace_of(own_input.output.value)
-        expect Some((worker_lovelace, fee_lovelace, refund_lovelace)) =
+        expect Some((worker_lovelace, _fee_lovelace, refund_lovelace)) =
           release_amounts(datum.amount_usd_cents, locked_lovelace, oracle.price_usd_micros)
 
         list.has(tx.extra_signatories, datum.client) &&
@@ -108,7 +107,7 @@ validator escrow(oracle_nft_policy: ByteArray, oracle_nft_name: ByteArray) {
   else(_) { fail }
 }
 
-fn fresh_oracle(updated_at: Int, validity_range: Interval<Int>) -> Bool {
+fn fresh_oracle(updated_at: Int, validity_range: Interval) -> Bool {
   when (finite_lower(validity_range), finite_upper(validity_range)) is {
     (Some(start), Some(end)) ->
       end >= updated_at && end - updated_at <= oracle_max_age_ms &&
@@ -117,14 +116,14 @@ fn fresh_oracle(updated_at: Int, validity_range: Interval<Int>) -> Bool {
   }
 }
 
-fn finite_lower(range: Interval<Int>) -> Option<Int> {
+fn finite_lower(range: Interval) -> Option<Int> {
   when range.lower_bound.bound_type is {
     Finite(value) -> Some(value)
     _ -> None
   }
 }
 
-fn finite_upper(range: Interval<Int>) -> Option<Int> {
+fn finite_upper(range: Interval) -> Option<Int> {
   when range.upper_bound.bound_type is {
     Finite(value) -> Some(value)
     _ -> None
