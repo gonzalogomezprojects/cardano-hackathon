@@ -14,6 +14,7 @@ or deployment steps.
 | Oracle integration | [Oracle integration note](integrations/oracle.md) | Active contract interface and clearly labeled historical notes |
 | Frontend implementation handoff | [Frontend handoff](handoffs/frontend-integration.md) | Current UI limits and the next integration steps |
 | Scaffold example | [Gift card reference](reference/giftcard-scaffold.md) | Generated example only; not the product protocol |
+| Team work planning | [Feature backlog](plans/team-feature-backlog.md) | Claimable workstreams, dependencies, acceptance checks, and current gaps |
 
 When sources disagree, use the product brief for intent, the protocol document
 for intended on-chain rules, and the active source plus passing tests for
@@ -32,6 +33,7 @@ that the steps have passed.
 | Working on oracle data | Oracle integration note, escrow protocol, then testing runbook |
 | Reviewing the generated GiftCard sample | Gift card reference; do not treat it as the service escrow spec |
 | Preparing a delivery | Root README, testing runbook, product brief |
+| Splitting team work | [Feature backlog](plans/team-feature-backlog.md), then the owning spec and runbook |
 
 ## Component guides
 
