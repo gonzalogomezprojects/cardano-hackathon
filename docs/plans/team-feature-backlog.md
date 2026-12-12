@@ -1,201 +1,60 @@
-# Team Feature Backlog
+# To-do del equipo por features
 
-This backlog turns the [product brief](../product/PRODUCT.md) and
-[escrow protocol](../protocol/ada-usd-escrow.md) into assignable work. Claim an
-owner in the table, keep the status current, and attach test or deployment
-evidence before marking a feature done. The [testing and Preprod runbook](../runbooks/testing-and-preprod.md)
-owns the commands and network procedure.
+Basado en el [Product](../product/PRODUCT.md), el [protocolo](../protocol/ada-usd-escrow.md) y el estado actual del repositorio. Cada fila es asignable: completen **Responsable**, actualicen **Estado** y adjunten evidencia antes de marcarla terminada.
 
-## Product boundary
+## Alcance
 
-Build an ADA-only escrow for **one freelance service and one deliverable**. The
-client deposits ADA against a USD price; the worker records delivery; the client
-releases after checking the agreed settlement; the client can top up if the
-deposit is insufficient or reclaim funds after the deadline. Keep the fee at
-zero unless the product decision changes.
+Escrow en ADA para **un servicio freelance y un entregable**, cotizado en USD. El cliente deposita y puede recargar si falta ADA; el trabajador registra la entrega; el cliente libera el pago o recupera los fondos después del plazo. Comisión cero. Marketplace, productos tangibles, stablecoins, hitos, préstamos y rendimiento quedan fuera del MVP. No usar fondos reales.
 
-Marketplace, tangible-goods, stablecoin, milestone, lending, and yield flows are
-outside this MVP. The current interface is a demo. Do not use real funds.
+## Estado actual
 
-## Current evidence snapshot
+- `just build` pasa; Aiken 1.1.24 reporta 17/17 pruebas aprobadas.
+- Off-chain: 10 pruebas pasan; la integración devnet de GiftCard se omite si no hay devnet.
+- Hay builders de escrow y pruebas con transacciones simuladas, pero no están conectados al flujo de wallet de la app.
+- El frontend es una demo; las acciones CIP-30 de escrow están deshabilitadas.
+- El validador implementa `Deliver`, `Release`, `Refund` y `TopUp`; falta cobertura adversarial directa del handler.
+- Hay código de lectura/publicación del oráculo y un workflow manual, sin programación automática. No hay UTxO de oráculo ni direcciones/IDs Preprod verificados.
+- La integración devnet cubre GiftCard, no escrow. `just test` no completó la fase devnet en Windows: Yaci no admite allí la instalación npm y Docker no pudo enlazar el puerto 3001.
+- `ContractsLibrary` fue evaluada, pero no integrada; hay que resolverlo frente al requisito del hackathon antes de declarar lista la entrega.
 
-- `just build` passes. Aiken 1.1.24 reports 17/17 validator tests passing.
-- Off-chain tests report 10 passing; the existing GiftCard devnet integration
-  is skipped when no devnet is configured.
-- Frontend type-check and production build pass. Escrow transaction actions are
-  disabled and do not submit wallet transactions.
-- Escrow builders exist in `off-chain/src/escrow.ts`, but their tests use mocked
-  transaction composition; they are not wired to the frontend wallet flow.
-- The validator implements Deliver, Release, Refund, and TopUp. Direct spend
-  handler tests cover delivery, unauthorized delivery, early-refund rejection,
-  and fresh-oracle release; helper tests cover arithmetic and continuation
-  constraints. Adversarial handler coverage remains incomplete.
-- Oracle read/publish code and a manual GitHub Actions workflow exist. The
-  workflow has no schedule. No current Preprod oracle UTxO, policy ID, or escrow
-  deployment IDs have been verified.
-- The current devnet integration exercises GiftCard, not escrow. The last
-  Windows `just test` attempt could not start Yaci (unsupported npm install and
-  Docker port 3001 conflict); the aggregate devnet check is still outstanding.
-- Preprod is not ready: there is no enabled CIP-30 transaction flow or verified
-  deployment evidence.
+## Tablero
 
-## Claim a feature
+| ID | Feature | Responsable | Estado | Qué hay que hacer | Criterio de aceptación | Dependencias |
+|---|---|---|---|---|---|---|
+| DEC-01 | Decisiones de producto | Por asignar | Bloqueante | Definir si la aceptación del depósito por el trabajador es una confirmación en la app o una transición on-chain. El Product la menciona; el protocolo solo tiene `Locked` y `Delivered`, sin acción `Accept`. Actualizar ambos documentos. | Product, protocolo y textos de la app describen el mismo flujo; no hay reglas implícitas. | — |
+| DEC-02 | Disputas y abandono | Por asignar | Bloqueante para fondos reales | Definir qué ocurre ante disputa, falta de respuesta y vencimiento. Hasta acordar una salida segura, bloquear la demo ante una disputa y no usar fondos reales. | Product y protocolo delimitan los casos soportados y cuándo se detiene el flujo. | — |
+| DEC-03 | Fuente de cotización | Por asignar | Bloqueante para release | Decidir si la cotización es simulada o autenticada. Si es simulada, rotularla como demo. Si es autenticada, definir fuente, unidad, vigencia, redondeo y cambios antes de la firma; alinearlo con el NFT de oráculo. | App, Product y protocolo coinciden; una cotización simulada no habilita liberaciones reales. | — |
+| DEC-04 | Comisión del MVP | Por asignar | Vigente: 0 | Mantener comisión cero. Si se propone cambiarla, definir beneficiario y cálculo; actualizar Product, salidas del validador y pruebas antes de implementarla. | Especificación y pruebas confirman comisión cero, o hay una decisión aprobada y pruebas para la nueva regla. | — |
+| TOOL-01 | Herramientas del hackathon | Por asignar | Pendiente de confirmar | Conservar evidencia del scaffold y primer commit de `cardano-init`. Resolver `ContractsLibrary`: integrar un patrón compatible o conseguir confirmación escrita del organizador para la arquitectura alternativa. | README refleja las herramientas reales; no se afirma integración de `ContractsLibrary` sin evidencia o aprobación. | Antes de la entrega |
+| VAL-01 | Seguridad: entrega | Por asignar | Parcial | Añadir pruebas directas del handler para firma válida/incorrecta del trabajador, hash inválido y activos nativos no permitidos. | `Deliver` acepta solo firma y entrega válidas, conserva valor/datum esperados y rechaza casos inválidos. | DEC-01 |
+| VAL-02 | Seguridad: liberación | Por asignar | Parcial | Probar firma del cliente; NFT ausente/incorrecto; precio inválido o vencido; intervalo inválido o amplio; pago/cambio incorrectos; depósito insuficiente. | `Release` paga el monto calculado, devuelve el sobrante al cliente y rechaza casos inválidos sin pago parcial. | DEC-03, DEC-04 |
+| VAL-03 | Seguridad: recarga y reembolso | Por asignar | Parcial | Probar recarga autorizada que conserva datum y crea una continuación; reembolso completo después del plazo; rechazos antes del plazo y ante continuación duplicada. | `TopUp` y `Refund` cumplen el protocolo y cada caso positivo/negativo tiene prueba directa del handler. | DEC-02 |
+| OFF-01 | Builders de escrow | Por asignar | Parcial: builders y pruebas simuladas | Conectar `create`, `deliver`, `release`, `refund` y `topUp` al blueprint generado y al provider. Antes de pedir firma, validar UTxO, datum, rol, ADA, referencia del oráculo, salidas e intervalo de validez. | Se usa el blueprint de `just build`; entradas inválidas o vencidas se rechazan antes de firmar. | DEC-01, DEC-03, VAL-01–VAL-03 |
+| OFF-02 | Confirmación de transacciones | Por asignar | Pendiente | Añadir pruebas con provider para construir, firmar, enviar y observar transacciones. Mantener el estado pendiente hasta confirmar inclusión. | La app no marca como confirmada una transacción que el provider aún no observó; errores y timeouts quedan visibles. | OFF-01 |
+| ORA-01 | Publicador del oráculo | Por asignar | Código presente; revisión pendiente | Alinear policy ID, asset name, datum, unidad y frescura con el validador y `.env.example`. Mantener claves fuera del navegador. Revisar el workflow manual; no programarlo automáticamente sin decisión del equipo. | NFT y configuración coinciden con el validador; claves en secretos/servidor; workflow sigue manual hasta aprobación. | DEC-03 |
+| ORA-02 | Oráculo en Preprod | Por asignar | No verificado | Obtener y observar con el provider un UTxO Preprod fresco con NFT y datum correctos. Registrar policy ID y asset name solo después de verificarlos en la red. | El provider encuentra el UTxO configurado; el validador acepta precio fresco y rechaza precio ausente, distinto o vencido. | ORA-01 |
+| UI-01 | Wallets CIP-30 y roles | Por asignar | Parcial: demo/base | Conectar wallets de cliente y trabajador; validar rol antes de construir o pedir firma. No pedir ni guardar frases semilla. | Cada acción requiere la wallet y rol correctos y muestra la transacción que se firmará. | DEC-01, OFF-01 |
+| UI-02 | Flujo de servicio | Por asignar | Demo; acciones deshabilitadas | Implementar creación/fondeo, entrega, liberación, recarga y reembolso con los builders. Mostrar USD, cotización, ADA requerido, sobrante/faltante y salidas antes de firmar. | Dos wallets de prueba recorren los estados soportados; no hay pago parcial por faltante y una disputa detiene el flujo. | UI-01, OFF-01, ORA-01, DEC-02–DEC-04 |
+| UI-03 | Estado observado en cadena | Por asignar | Demo | Reemplazar confirmaciones simuladas por estados de envío, error e inclusión observados en el provider. Mostrar ID de transacción solo cuando corresponda. | El estado visible coincide con inclusión y UTxOs del provider; no hay falsos éxitos. | OFF-02, UI-02 |
+| DEV-01 | Escrow E2E en devnet | Por asignar | No existe; solo GiftCard | Añadir a Yaci el flujo crear/fondear → entrega → liberación con oráculo fresco; incluir rechazo por rol incorrecto u oráculo vencido. | Se ejecutan transacciones reales de escrow en devnet y se verifican UTxOs/salidas; el caso no se omite. | VAL-01–VAL-03, OFF-01, ORA-01 |
+| DEV-02 | Recarga y reembolso E2E | Por asignar | Pendiente | Extender DEV-01 con depósito insuficiente → recarga → nueva verificación → liberación y reembolso tras el plazo. Incluirlo en `just test`, exigir devnet activa y ejecutarlo en Linux, WSL2 o Docker compatible. | `just test` ejecuta y aprueba los flujos E2E de escrow en un entorno compatible; quedan registrados comando y resultado. | DEV-01, OFF-02 |
+| PRE-01 | Configuración y direcciones Preprod | Por asignar | No listo | Configurar `CARDANO_NETWORK=preprod`, provider externo y NFT de oráculo. Derivar desde el blueprint y verificar en Preprod direcciones de scripts y policy IDs requeridos. No copiar valores históricos sin comprobarlos. | README incluye solo direcciones/IDs observados y verificados en la red; no versiona secretos. | TOOL-01, DEV-02, ORA-02 |
+| PRE-02 | Aceptación Preprod | Por asignar | No listo | Con dos wallets y ADA de prueba, recorrer creación, entrega, liberación con oráculo fresco, recarga por faltante y reembolso por plazo. | Se registran UTxOs/transacciones por caso; no se muestra éxito antes de confirmación y no se usan fondos reales. | PRE-01, UI-02, UI-03 |
+| PRE-03 | Entrega reproducible | Por asignar | Pendiente | Verificar desde clon limpio el comando único del frontend Preprod, `.env.example` y clave externa del provider. Actualizar README con integrantes, descripción, IDs verificados y evidencia del commit final. | Otra persona puede levantarlo siguiendo README; `just build` y `just test`, incluida E2E, pasan; README coincide con el commit entregado. | PRE-02 |
+| PROD-01 | Validación del servicio | Por asignar | Sin entrevistas verificadas | Entrevistar freelancers o agencias pequeñas sobre un pago reciente por servicio y registrar hallazgos anonimizados, sin datos personales. | Los resultados distinguen observaciones de hipótesis; no se afirma validación de clientes si no ocurrió. | En paralelo |
+| PITCH-01 | Modelo de negocio y pitch | Por asignar | PDF existente; cifras hipotéticas | Revisar el pitch según el alcance de comisión cero. Mantener los ingresos como hipótesis hasta validar demanda, costos y mecanismo de cobro. | El pitch separa hechos y supuestos; no presenta clientes, costos o ingresos no validados como resultados. | DEC-04, PROD-01 |
 
-| ID | Workstream | Current state | Depends on | Owner |
-|---|---|---|---|---|
-| D0 | Product and protocol decisions | Open; blocks conflicting implementation | — | Unclaimed |
-| T0 | Hackathon tooling evidence | `cardano-init` scaffold confirmed; ContractsLibrary evaluated but not used | Organizer approval evidence | Unclaimed |
-| F1 | Validator security | Core actions implemented; handler coverage partial | D0 | Unclaimed |
-| F2 | Off-chain escrow builders | Builders and mocked tests exist; app integration missing | D0 | Unclaimed |
-| F3 | Oracle integration | Code and manual workflow exist; live Preprod state unverified | D0 | Unclaimed |
-| F4 | CIP-30 frontend flow | Demo only; transaction actions disabled | D0, F2, F3 | Unclaimed |
-| F5 | Escrow devnet E2E | Missing; current E2E is GiftCard only | F1, F2, F3, F4 | Unclaimed |
-| F6 | Preprod rehearsal and release | Not ready; no verified script/oracle IDs | F1–F5, T0 | Unclaimed |
-| F7 | Product validation and pitch evidence | Pitch PDF exists; no customer interviews verified | Parallel | Unclaimed |
+## Orden sugerido
 
-## D0 · Resolve product and protocol decisions
+1. Resolver `DEC-01`–`DEC-04` y `TOOL-01`.
+2. Avanzar en paralelo `VAL-01`–`VAL-03`, `OFF-01` y `ORA-01`.
+3. Integrar `UI-01`–`UI-03`; luego completar `DEV-01` y `DEV-02`.
+4. Con E2E aprobada, completar `PRE-01`–`PRE-03`.
+5. `PROD-01` y `PITCH-01` pueden avanzar en paralelo.
 
-- [ ] **Worker acceptance:** The product brief says the worker checks the deposit
-  and accepts; the protocol currently has `Locked`/`Delivered` states and no
-  `Accept` redeemer. Decide whether acceptance is an off-chain acknowledgement
-  or requires a new on-chain state. Update both documents before implementing
-  UI copy or transaction rules.
-- [ ] **Disputes and abandonment:** Define the safe behavior for disputes,
-  non-response, and an expired agreement. Until a safe terminal path is designed
-  and reviewed, stop the demo flow on dispute and do not use real funds.
-- [ ] **USD quote:** Decide whether the displayed quote is simulated or
-  authenticated. If simulated, label it as demo data. If authenticated, record
-  source, units, freshness, rounding, and behavior when the quote changes
-  between preview and wallet signature; align it with the validator's oracle NFT
-  requirement.
-- [ ] **Fees:** Keep the protocol fee at zero for this MVP. Any fee change needs
-  a product decision, explicit payout arithmetic, and validator tests.
+## Documentos de referencia
 
-**Acceptance:** Product and protocol docs agree on worker acceptance, dispute
-limits, and quote semantics. No implementation uses an unapproved behavior.
-
-## T0 · Close the hackathon tooling evidence gate
-
-- [ ] Keep the `cardano-init` scaffold and its first commit intact; record the
-  verified scaffold evidence in the README.
-- [ ] The repository records that ContractsLibrary 0.2.0 was evaluated but not
-  integrated because the available vesting pattern does not model this escrow.
-  Attach or link the organizer's written approval for the alternative stack to
-  the team's delivery evidence. If that approval cannot be verified, ask the
-  organizer before claiming the tooling requirement is satisfied.
-
-**Acceptance:** The final README states exactly which tools are used, and the
-team can point to the organizer's written stack approval or a compliant
-integration. Do not claim ContractsLibrary is integrated when it is not.
-
-## F1 · Finish validator security coverage
-
-- [ ] Add direct handler tests for release authorization, wrong payout/change
-  destinations, invalid delivery evidence, and unauthorized top-up.
-- [ ] Cover missing, wrong, stale, and future oracle data plus invalid or overly
-  wide transaction validity intervals.
-- [ ] Add a successful client refund after the deadline and negative cases for
-  refund before the deadline and any recreated escrow continuation.
-- [ ] Keep tests for insufficient settlement, single continuation on top-up,
-  duplicate escrow inputs, and zero partial payouts.
-
-**Acceptance:** `just test-on-chain` passes. Each product invariant has a
-positive or negative validator test, and no failing transaction can release a
-partial payment.
-
-## F2 · Connect off-chain builders to the application
-
-- [ ] Connect `create`, `deliver`, `release`, `refund`, and `topUp` builders to
-  the generated escrow blueprint and the configured chain provider.
-- [ ] Read and validate the escrow UTxO, inline datum, ADA value, role, oracle
-  reference, outputs, and validity interval before requesting a signature.
-- [ ] Add provider-backed tests for the off-chain flow. Do not report a
-  transaction as confirmed until the provider observes it on chain.
-
-**Acceptance:** Builders use the blueprint produced by `just build`; invalid or
-stale inputs fail before signing; status changes only after provider
-confirmation.
-
-## F3 · Verify the oracle path
-
-- [ ] Align the publisher's policy ID, asset name, datum units, and freshness
-  with the active validator and environment examples.
-- [ ] Keep signing material server-side. Review the manual
-  `oracle-publisher` workflow before running it; do not add a schedule without a
-  team decision on update cadence and freshness.
-- [ ] On Preprod, verify the oracle NFT UTxO and inline datum through the
-  configured provider. Record the observed policy ID and asset name only after
-  verification; historical values in the oracle note are not deployment
-  evidence.
-
-**Acceptance:** A fresh, correctly configured oracle UTxO is observable on the
-target network, and release rejects missing, mismatched, or stale oracle data.
-
-## F4 · Implement the CIP-30 service-escrow experience
-
-- [ ] Connect client and worker wallets with clear role checks.
-- [ ] Build the create/fund, worker delivery, client release, top-up, and
-  post-deadline refund screens around the F2 builders.
-- [ ] Show the USD price, current quote, required ADA, surplus or shortfall, and
-  the exact transaction outputs before asking the client to sign.
-- [ ] Remove fake success states for escrow transactions. Show pending, failed,
-  and confirmed status from the provider; keep disputes blocked until D0 defines
-  a safe resolution.
-- [ ] Document one frontend command and required provider variables in
-  `.env.example`; never expose provider keys or signing secrets in Vite
-  `VITE_` values.
-
-**Acceptance:** Two test wallets can reach each supported state in the UI; a
-confirmed state requires provider observation. Marketplace, tangible-product,
-and stablecoin demo screens do not enter the escrow flow.
-
-## F5 · Add escrow devnet end-to-end coverage
-
-- [ ] Add a Yaci scenario for create/fund → worker delivery → client release
-  using a fresh oracle reference.
-- [ ] Cover insufficient deposit → top-up → rechecked release, and refund after
-  deadline. Include at least one wrong-role or stale-oracle rejection.
-- [ ] Make the escrow scenario part of `just test` and require the devnet to be
-  live; a skipped scenario must not count as passing evidence.
-- [ ] Run it in a supported Linux, WSL2, or Docker environment and record the
-  exact command and result. The previous Windows Yaci attempt failed at startup.
-
-**Acceptance:** A clean supported environment runs `just test` with the escrow
-E2E executed and passing; no devnet test is silently skipped.
-
-## F6 · Rehearse and document Preprod
-
-- [ ] After F1–F5 pass, deploy the active validators and verify the current
-  script addresses, oracle policy ID, and asset name on Preprod.
-- [ ] Use two test wallets and test ADA only to exercise create/fund, delivery,
-  release with a fresh oracle, shortfall/top-up, and deadline refund.
-- [ ] Verify the documented one-command frontend startup, `.env.example`, and
-  externally supplied Preprod provider key from a clean checkout.
-- [ ] Add only verified script addresses, policy IDs, and relevant transaction
-  IDs to the README. Never copy the historical unverified values.
-- [ ] Record tool versions, commands, network, test results, and commit SHA for
-  the exact delivery candidate. Keep secrets out of the repository.
-
-**Acceptance:** The complete test-network flow is reproducible from documented
-steps, all required IDs are verified and listed, and the final README does not
-claim untested behavior.
-
-## F7 · Validate the service use case and pitch (parallel)
-
-- [ ] Interview freelancers or small agencies about a recent service payment
-  and whether conditional ADA settlement solves a real problem. Capture
-  anonymized findings only if the interviews actually happen.
-- [ ] Recheck the existing pitch against the product's zero-fee MVP and label
-  revenue figures as hypothetical until costs and customer demand are
-  validated.
-
-**Acceptance:** The team can distinguish evidence from assumptions; no README or
-pitch claims interviews, users, or revenue validation without supporting
-evidence.
-
-## Suggested order
-
-Resolve D0 and T0 first. F1, F2, and F3 can then progress in parallel. F4
-depends on the builders and oracle interface; F5 follows the integrated flow;
-F6 follows a passing devnet E2E. F7 can run in parallel without blocking the
-technical flow.
+- [Product y alcance](../product/PRODUCT.md)
+- [Protocolo ADA/USD](../protocol/ada-usd-escrow.md)
+- [Runbook de testing y Preprod](../runbooks/testing-and-preprod.md)
+- [Nota de integración del oráculo](../integrations/oracle.md)
