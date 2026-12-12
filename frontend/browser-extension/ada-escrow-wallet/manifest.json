@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "ADA Escrow Wallet",
+  "short_name": "ADA Escrow",
+  "version": "1.0.0",
+  "minimum_chrome_version": "114",
+  "description": "Billetera CIP-30 para firmar acuerdos ADA Escrow (Lock, Deliver, Release y Refund) sobre Cardano Preprod.",
+  "permissions": ["storage"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "ADA Escrow Wallet (Cardano Preprod)",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.run.app/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": ["content-script.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["inpage.js", "icons/icon128.png"],
+      "matches": [
+        "https://*.run.app/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+name = "ada_escrow/contracts"
+version = "1.0.0"
+compiler = "v1.1.7"
+plutus = "v3"
+license = "Apache-2.0"
+description = "Escrow USD-pegged sobre Cardano con colchón de volatilidad del 15%, oráculo CIP-31 y split atómico en 3 salidas."
+
+[repository]
+user = "ada-escrow"
+project = "ada-escrow-cardano"
+platform = "github"
+
+[[dependencies]]
+name = "aiken-lang/stdlib"
+version = "v2.2.0"
+source = "github"

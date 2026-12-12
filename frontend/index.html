@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ADA Escrow — Contratos de Garantía en Cardano con Protección de Volatilidad</title>
+    <meta
+      name="description"
+      content="Marketplace Web3 y protocolo de contratos de garantía en Cardano con acuerdos en USD, fondeo en ADA o Stablecoins, oráculo de precios y split atómico en Aiken."
+    />
+    <meta property="og:title" content="ADA Escrow — Contratos de Garantía en Cardano" />
+    <meta
+      property="og:description"
+      content="Marketplace P2P, B2B y B2C sobre Cardano. Pacta en USD, fondea en ADA con colchón del 15% o en Stablecoins y liquida automáticamente en Aiken."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-white text-[#222222] antialiased selection:bg-[#456AC3]/15 selection:text-[#222222]">
+    <div id="root"></div>
+    <script>
+      if (typeof globalThis.global === 'undefined') {
+        globalThis.global = globalThis;
+      }
+      if (typeof globalThis.setImmediate === 'undefined') {
+        globalThis.setImmediate = function (fn) {
+          var args = Array.prototype.slice.call(arguments, 1);
+          return setTimeout(function () { fn.apply(undefined, args); }, 0);
+        };
+      }
+      var _p = globalThis.process || (globalThis.process = {});
+      if (!_p.env) _p.env = {};
+      _p.browser = true;
+      if (typeof _p.version !== 'string') _p.version = 'v18.0.0';
+      if (typeof _p.nextTick !== 'function') {
+        _p.nextTick = function (fn) {
+          var args = Array.prototype.slice.call(arguments, 1);
+          Promise.resolve().then(function () { fn.apply(undefined, args); });
+        };
+      }
+      if (!_p.stdout) _p.stdout = { write: function () { return true; } };
+      if (!_p.stderr) _p.stderr = { write: function () { return true; } };
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

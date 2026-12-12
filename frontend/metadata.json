@@ -1,0 +1,6 @@
+{
+  "name": "ADA Escrow",
+  "description": "Marketplace Web3 y protocolo de contratos de garantía en Cardano con acuerdos en USD, fondeo en ADA, oráculo de precios y split atómico en Aiken.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -29,9 +29,11 @@ cardano/
 ├── .env                        # Shared connection vars (the .env seam)
 ├── on-chain/                   # Aiken — validators / smart-contract logic (produces the blueprint)
 ├── off-chain/                  # MeshJS — transaction building & submission
+├── frontend/                   # React/Vite demo, Express API, and browser extension source
 ├── devnet/                     # Yaci DevKit — local throwaway chain
 ├── blueprint/                  # CIP-57 Plutus blueprint (plutus.json lands here after on-chain build)
 ├── spec/                       # Protocol specification (plain Markdown, not executed)
+├── legacy-source/              # Archived upstream reference; never used as build input
 └── README.md
 ```
 
@@ -66,6 +68,13 @@ Transaction building & submission. It **consumes** `blueprint/plutus.json` and r
 ### Devnet — Yaci DevKit (`devnet/`, TypeScript)
 
 A local throwaway chain for development and integration tests. Its `dev` is a **provider** of the `.env` connection vars. Official docs: https://devkit.yaci.xyz
+
+### Frontend — React/Vite (`frontend/`)
+
+The frontend is a local product demo with a standalone `Justfile`. It consumes
+no on-chain source directly. The generated blueprint and `.env` remain the
+integration seams. Its old Preprod transaction path is disabled pending a
+rewire to the current MeshJS package and the shared blueprint.
 
 ## Specification (`spec/`)
 

@@ -1,0 +1,19 @@
+# Standalone ADA Escrow application component.
+
+_install:
+    @if [ ! -d node_modules ]; then bun install --frozen-lockfile; fi
+
+build: _install
+    bun run build
+
+test: _install
+    bun run test
+
+dev: _install
+    bun run dev -- --host 0.0.0.0
+
+preview: _install
+    bun run preview -- --host 0.0.0.0
+
+clean:
+    rm -rf node_modules dist server.js
