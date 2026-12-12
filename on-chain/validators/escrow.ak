@@ -45,6 +45,7 @@ validator escrow(oracle_nft_policy: ByteArray, oracle_nft_name: ByteArray) {
         expect Locked = datum.state
         expect bytearray.length(delivery_hash) == 32
         expect Some(own_input) = find_input(tx.inputs, own_ref)
+        expect only_one_script_input(tx.inputs, own_input.output.address)
         expect own_input.output.value == from_lovelace(lovelace_of(own_input.output.value))
         let expected = EscrowDatum { ..datum, state: Delivered { delivery_hash } }
         list.any(tx.outputs, fn(out: Output) {
@@ -57,6 +58,7 @@ validator escrow(oracle_nft_policy: ByteArray, oracle_nft_name: ByteArray) {
       Release -> {
         expect Delivered { .. } = datum.state
         expect Some(own_input) = find_input(tx.inputs, own_ref)
+        expect only_one_script_input(tx.inputs, own_input.output.address)
         expect own_input.output.value == from_lovelace(lovelace_of(own_input.output.value))
         expect Some(oracle_input) = list.find(tx.reference_inputs, fn(inp) {
           quantity_of(inp.output.value, oracle_nft_policy, oracle_nft_name) == 1
@@ -82,6 +84,7 @@ validator escrow(oracle_nft_policy: ByteArray, oracle_nft_name: ByteArray) {
 
       Refund -> {
         expect Some(own_input) = find_input(tx.inputs, own_ref)
+        expect only_one_script_input(tx.inputs, own_input.output.address)
         expect own_input.output.value == from_lovelace(lovelace_of(own_input.output.value))
         expect Some(start) = finite_lower(tx.validity_range)
         list.has(tx.extra_signatories, datum.client) &&
@@ -160,6 +163,16 @@ fn only_one_script_input(inputs: List<Input>, script_address: Address) -> Bool {
   })) == 1
 }
 
+fn test_script_input(address: Address, output_index: Int) -> Input {
+  Input {
+    output_reference: OutputReference {
+      transaction_id: #"1111111111111111111111111111111111111111111111111111111111111111",
+      output_index,
+    },
+    output: Output { address, value: from_lovelace(1), datum: NoDatum, reference_script: None },
+  }
+}
+
 pub fn release_amounts(amount_usd_cents: Int, locked_lovelace: Int, price_usd_micros: Int) -> Option<(Int, Int, Int)> {
   if amount_usd_cents <= 0 || locked_lovelace < 0 || price_usd_micros <= 0 {
     None
@@ -213,6 +226,27 @@ test topup_rejects_duplicate_continuations() {
   let one = Output { address, value: from_lovelace(300_000_000), datum: InlineDatum(datum), reference_script: None }
   let two = Output { address, value: from_lovelace(300_000_000), datum: InlineDatum(datum), reference_script: None }
   !valid_topup([one, two], own_output, datum)
+}
+
+test one_script_input_guard_allows_unrelated_inputs() {
+  let script_address = from_script(#"dddddddddddddddddddddddddddddddddddddddddddddddddddddddd")
+  let unrelated_address = from_verification_key(#"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee")
+  let unrelated_input = Input {
+    output_reference: OutputReference {
+      transaction_id: #"2222222222222222222222222222222222222222222222222222222222222222",
+      output_index: 0,
+    },
+    output: Output { address: unrelated_address, value: from_lovelace(1), datum: NoDatum, reference_script: None },
+  }
+  only_one_script_input([test_script_input(script_address, 0), unrelated_input], script_address)
+}
+
+test one_script_input_guard_rejects_duplicate_escrow_inputs() {
+  let script_address = from_script(#"dddddddddddddddddddddddddddddddddddddddddddddddddddddddd")
+  !only_one_script_input(
+    [test_script_input(script_address, 0), test_script_input(script_address, 1)],
+    script_address,
+  )
 }
 
 test release_cannot_recreate_the_spending_script_output() {
