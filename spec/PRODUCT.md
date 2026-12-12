@@ -19,7 +19,9 @@ Caso inicial: un único entregable con aceptación clara, por ejemplo una landin
 3. La liquidación muestra precio, cotización, ADA a pagar y diferencia. Si alcanza, paga al freelancer y devuelve sobrante; si no, mantiene el bloqueo hasta que el cliente recargue y se verifique de nuevo. No se presenta un pago parcial como completo.
 4. Una disputa detiene el flujo de la demo. No usar fondos reales hasta acordar una salida segura para disputa, falta de respuesta, vencimiento o falta de recarga.
 
-Demostración con dos wallets en Preprod, importes ilustrativos sin comisiones:
+Escenario de aceptación futuro con dos wallets en Preprod; no implica que haya
+wallets conectadas, contratos desplegados ni transacciones ejecutadas. Importes
+ilustrativos, sin comisiones:
 - USD 100, depósito de 250 ADA y USD 0,50 por ADA → pago 200 ADA, devolución 50 ADA.
 - USD 100, depósito de 250 ADA y USD 0,25 por ADA → faltan 150 ADA, sin pago hasta completar y volver a verificar.
 - Sin aprobación o con disputa abierta → no se liquida.
@@ -50,12 +52,12 @@ un criterio cumplido.
 
 | Criterio | Evidencia a incorporar | Estado |
 |---|---|---|
-| Innovación | Demo que compara ADA fijo con USD liquidado en ADA y muestra sobrante y faltante; no afirmar exclusividad. | Propuesta implementada en el modelo de escrow; utilidad con usuarios por validar. |
+| Innovación | Demo que compara ADA fijo con USD liquidado en ADA y muestra sobrante y faltante; no afirmar exclusividad. | Concepto y escenario documentados; no hay validación de clientes ni transacciones reales. |
 | Aplicación real | Caso de un encargo freelance, dos roles y un entregable; entrevistas como evidencia solo si ocurrieron. | Caso definido; no hay entrevistas verificadas. |
-| Ejecución técnica | Build y tests desde un clon limpio, tests propios del validador y demo de punta a punta en Preprod. | Parcial: off-chain typecheck y 7 tests pasan; integración omitida. Build y tests Aiken y E2E Preprod pendientes. |
-| Grado de finalización | Frontend reproducible con un comando, ejemplo de entorno sin secretos, límites de lo implementado y flujos alcanzables. | Incompleto: la UI conserva el demo y las acciones reales siguen deshabilitadas. |
-| Seguridad | Tests de autorización y conservación de fondos, cálculo y redondeo y destinatarios correctos; rechazo ante depósito insuficiente o cotización inválida cuando corresponda. Sin secretos ni fondos reales. | No verificada: falta ejecutar tests Aiken y el flujo E2E; no usar fondos reales. |
-| Uso de herramientas | Scaffold de `cardano-init`; justificar biblioteca o stack usado para el contrato. | Scaffold confirmado en `15923e4`. ContractsLibrary 0.2.0 fue evaluada, pero su Linear Vesting no cubre aprobación, evidencia de entrega ni liquidación ADA/USD. Se conserva el escrow propio Aiken/MeshJS; la justificación está en el README. |
+| Ejecución técnica | Build y tests desde un clon limpio, tests propios del validador y demo de punta a punta en Preprod. | Última evidencia registrada: Aiken 13/13 y off-chain 10 pasaron; un test de integración se omitió. La suite actual es GiftCard, no escrow. Build limpio, integración escrow y E2E Preprod pendientes. |
+| Grado de finalización | Frontend reproducible con un comando, ejemplo de entorno sin secretos, límites de lo implementado y flujos alcanzables. | Incompleto: la UI es una demo y las acciones de transacción siguen deshabilitadas. CIP-30, E2E escrow y direcciones/IDs desplegados pendientes. |
+| Seguridad | Tests de autorización y conservación de fondos, cálculo y redondeo y destinatarios correctos; rechazo ante depósito insuficiente o cotización inválida cuando corresponda. Sin secretos ni fondos reales. | No verificada para escrow: faltan tests del validador actual y el flujo E2E; no usar fondos reales. |
+| Uso de herramientas | Criterio: uso correcto de `cardano-init` y evaluación de `ContractsLibrary`. | Scaffold generado con `cardano-init` confirmado en `15923e4`. ContractsLibrary 0.2.0 fue evaluada y no se usa: Linear Vesting no cubre aprobación, evidencia de entrega ni liquidación ADA/USD. Se mantiene el validador Aiken y los builders MeshJS propios; la justificación está en el README. |
 
 ## Checklist de publicación y envío
 
