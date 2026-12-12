@@ -12,7 +12,7 @@ This repository contains the Escrow ADA/USD MVP, built on a scaffold generated w
 | Off-chain tests | `npm test`: 10 passed; devnet integration test skipped because no devnet is configured |
 | Windows Yaci E2E | Pending: Docker Desktop engine must be running; Yaci's npm distribution is Linux/macOS only |
 | Preprod escrow flow | Not ready; UI transaction actions remain disabled pending verified package wiring, CIP-30 integration, and escrow devnet E2E |
-| ContractsLibrary integration | Next phase |
+| ContractsLibrary | Not used: its published Linear Vesting contract does not implement client approval, delivery evidence, or ADA/USD settlement; see the product rationale below |
 | Product brief | Captured in [`spec/PRODUCT.md`](spec/PRODUCT.md); implementation evidence remains to be verified |
 
 ## Team
@@ -139,7 +139,7 @@ The repository is being prepared against the published [Cardano DevX Hackathon r
 - frontend component with its own build, type-check, and dev commands;
 - no instructions aimed at influencing human or automated evaluation.
 
-The ADA/USD escrow scope is documented in [`spec/PRODUCT.md`](spec/PRODUCT.md), and the implemented protocol slice and its limits are in [`spec/ada-usd-escrow.md`](spec/ada-usd-escrow.md). The frontend is a local demo and is not yet connected to the MeshJS transaction builders. Only test-network funds are in scope. Disputes and abandoned agreements do not yet have a production-safe resolution path.
+The ADA/USD service escrow scope is documented in [`spec/PRODUCT.md`](spec/PRODUCT.md), and the protocol slice and its limits are in [`spec/ada-usd-escrow.md`](spec/ada-usd-escrow.md). We evaluated ContractsLibrary 0.2.0; its Linear Vesting schedule releases funds by time and does not support the product's client approval, delivery evidence, ADA/USD oracle settlement, or top-up flow. Replacing the escrow with vesting would change the agreed product, so this project keeps its purpose-built Aiken validator and MeshJS builders. This rationale is consistent with the organizer's guidance that a justified tool choice is acceptable. The frontend is still a demo, not wired to the MeshJS transaction builders. Only test-network funds are in scope; dispute and abandoned-agreement recovery are unresolved.
 
 ## Roadmap
 

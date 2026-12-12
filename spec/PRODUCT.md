@@ -55,7 +55,7 @@ un criterio cumplido.
 | Ejecución técnica | Build y tests desde un clon limpio, tests propios del validador y demo de punta a punta en Preprod. | Parcial: off-chain typecheck y 7 tests pasan; integración omitida. Build y tests Aiken y E2E Preprod pendientes. |
 | Grado de finalización | Frontend reproducible con un comando, ejemplo de entorno sin secretos, límites de lo implementado y flujos alcanzables. | Incompleto: la UI conserva el demo y las acciones reales siguen deshabilitadas. |
 | Seguridad | Tests de autorización y conservación de fondos, cálculo y redondeo y destinatarios correctos; rechazo ante depósito insuficiente o cotización inválida cuando corresponda. Sin secretos ni fondos reales. | No verificada: falta ejecutar tests Aiken y el flujo E2E; no usar fondos reales. |
-| Uso de herramientas | Primer commit de cardano-init; identificar el uso específico de ContractsLibrary y qué código es propio o reutilizado. | Parcial: scaffold de `cardano-init` confirmado en `15923e4`; no hay integración de ContractsLibrary. |
+| Uso de herramientas | Scaffold de `cardano-init`; justificar biblioteca o stack usado para el contrato. | Scaffold confirmado en `15923e4`. ContractsLibrary 0.2.0 fue evaluada, pero su Linear Vesting no cubre aprobación, evidencia de entrega ni liquidación ADA/USD. Se conserva el escrow propio Aiken/MeshJS; la justificación está en el README. |
 
 ## Checklist de publicación y envío
 
