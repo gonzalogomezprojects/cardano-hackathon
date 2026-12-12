@@ -30,6 +30,22 @@ Demostración con dos wallets en Preprod, importes ilustrativos sin comisiones:
 - ¿Cotización autenticada o simulada? Si es simulada, rotularla en el frontend y README; no presentarla como oráculo. Si es autenticada, documentar origen, vigencia, unidad, redondeo y manejo de cambios entre vista previa y firma.
 - Si hay comisión, aclarar a quién se cobra, con qué regla de cálculo y cómo se separa del precio, sobrante y comisiones de red.
 
+## Rúbrica del hackathon
+
+La evaluación considera únicamente la funcionalidad nueva construida para el
+hackathon. La interfaz heredada y sus demos sirven como soporte; no cuentan por
+sí solas como funcionalidad nueva. La entrega debe demostrar:
+
+1. **Ejecución técnica:** arquitectura, calidad de código e ingeniería.
+2. **Innovación:** novedad de la idea y utilidad en un caso real.
+3. **Finalización:** que el flujo del proyecto esté completo y demostrable.
+4. **Seguridad:** que el protocolo aplique sus reglas y proteja los fondos.
+5. **Herramientas:** uso correcto de `cardano-init` y `ContractsLibrary`.
+
+El estado de cada criterio y su evidencia se mantiene en la tabla de entrega.
+No presentar funcionalidad heredada, simulada o no probada como evidencia de
+un criterio cumplido.
+
 ## Evidencia para la entrega
 
 | Criterio | Evidencia a incorporar | Estado |
