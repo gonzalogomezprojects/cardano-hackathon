@@ -120,3 +120,28 @@ number on screen is not necessarily the one the validator will read.
 - No automated publication running at the time of writing.
 - Update frequency, validator freshness limit and feed sources from CI are
   pending team decisions and verification.
+
+### Verified run from GitHub Actions
+
+The publisher was run from the `Oracle Publisher (Preprod)` workflow
+(`workflow_dispatch`, branch `main`), with no local machine involved.
+
+| Item | Value |
+|---|---|
+| Date | 2026-12-13 00:52 UTC |
+| Tx | `0e871951e820002ab8d3bb2fd0ea14740e8676bf6564fbde04efdfed564575b9` |
+| Block | 5522445 |
+| Previous publication | `0ac38eded6693506ace7fff412e98261d2bcca6ac5021465e69098749b03d74a` |
+| Oracle UTxO | `0e871951…75b9#0` (2 ADA + `ADA_USD_ORACLE`) |
+| Datum | `d8799f1a0001e4ab1b000001a26ce2e610ff` = price 124075 micros ($0.124075), updated_at 1797123139088 ms |
+| Sources used | Kraken, Coinbase, CoinGecko |
+| Duration | 1m 17s (includes confirmation wait) |
+
+After this run the oracle address holds exactly one UTxO with the NFT.
+Binance did not contribute from the GitHub runner and was discarded by
+the feed. With 3 valid sources the minimum is met but there is no spare
+margin: if one more source fails, the run aborts with
+`Faltan fuentes válidas` and nothing is published.
+
+The cron stays disabled until the team agrees on the freshness window
+and on which single bot publishes.
