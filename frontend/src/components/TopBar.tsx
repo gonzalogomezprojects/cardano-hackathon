@@ -33,21 +33,21 @@ export function TopBar({
 }: TopBarProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-[#EBEBEB] bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-8 px-6 py-4">
+      <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-3 px-4 py-3 sm:gap-6 sm:px-6 sm:py-3.5">
         {/* Zone 1: Single-line Airbnb-style coral brand wordmark */}
         <button
           type="button"
           onClick={() => onNavigate('marketplace')}
-          className="inline-flex items-center gap-2 font-display text-xl font-extrabold tracking-tight text-[#456AC3] whitespace-nowrap shrink-0 cursor-pointer hover:text-[#3756A6] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#456AC3] rounded"
+          className="inline-flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-[#456AC3] whitespace-nowrap shrink-0 cursor-pointer hover:text-[#3756A6] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#456AC3] rounded sm:text-xl"
         >
-          <AdaIcon className="h-6 w-6" />
+          <AdaIcon className="h-5 w-5 sm:h-6 sm:w-6" />
           <span>ADA Escrow</span>
         </button>
 
-        {/* Zone 2: 5 crisp single-line text links */}
+        {/* Zone 2: Desktop single-line text links */}
         <nav
           aria-label="Navegación principal"
-          className="hidden md:flex items-center gap-7 text-sm font-medium"
+          className="hidden lg:flex items-center gap-5 text-sm font-medium xl:gap-7"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
@@ -66,7 +66,7 @@ export function TopBar({
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[17px] h-[2px] bg-[#222222]"
+                    className="absolute inset-x-0 -bottom-[15px] h-[2px] bg-[#222222]"
                   />
                 )}
               </button>
@@ -84,7 +84,7 @@ export function TopBar({
                 ? 'Abrir extensión ADA Escrow Wallet instalada en el navegador'
                 : 'Abrir ADA Escrow Wallet'
             }
-            className="inline-flex items-center gap-2.5 rounded-full border border-[#DDDDDD] bg-white px-4 py-2 text-sm font-medium text-[#222222] shadow-[0_1px_2px_rgba(0,0,0,0.06)] hover:shadow-[0_3px_10px_rgba(0,0,0,0.12)] transition-shadow whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#456AC3]"
+            className="inline-flex items-center gap-2 rounded-full border border-[#DDDDDD] bg-white px-3 py-1.5 text-xs font-medium text-[#222222] shadow-[0_1px_2px_rgba(0,0,0,0.06)] hover:shadow-[0_3px_10px_rgba(0,0,0,0.12)] transition-shadow whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#456AC3] sm:gap-2.5 sm:px-4 sm:py-2 sm:text-sm"
           >
             <Wallet className="h-4 w-4 text-[#456AC3] shrink-0" />
             {isWalletConnected ? (
@@ -95,7 +95,10 @@ export function TopBar({
                 </span>
               </span>
             ) : (
-              <span>Conectar Wallet</span>
+                <>
+                  <span className="sm:hidden">Conectar</span>
+                  <span className="hidden sm:inline">Conectar Wallet</span>
+                </>
             )}
             {pendingTxCount > 0 && (
               <span className="ml-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#456AC3] px-1.5 font-mono text-xs font-bold text-white">
@@ -106,10 +109,10 @@ export function TopBar({
         </div>
       </div>
 
-      {/* Mobile compact single-line nav row */}
+      {/* Mobile & tablet compact scrollable nav row */}
       <nav
-        aria-label="Navegación móvil"
-        className="flex md:hidden items-center gap-5 overflow-x-auto border-t border-[#EBEBEB] px-6 py-2.5 text-xs font-medium"
+        aria-label="Navegación móvil y tablet"
+        className="flex lg:hidden items-center gap-4 overflow-x-auto border-t border-[#EBEBEB] px-4 text-xs font-medium no-scrollbar sm:gap-5 sm:px-6"
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activeSection === item.id;
@@ -118,11 +121,14 @@ export function TopBar({
               key={item.id}
               type="button"
               onClick={() => onNavigate(item.id)}
-              className={`whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`relative shrink-0 cursor-pointer whitespace-nowrap py-2.5 transition-colors ${
                 isActive ? 'text-[#222222] font-semibold' : 'text-[#6A6A6A] hover:text-[#222222]'
               }`}
             >
               {item.label}
+              {isActive && (
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-[#222222]" />
+              )}
             </button>
           );
         })}
