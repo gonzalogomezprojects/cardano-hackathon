@@ -40,4 +40,3 @@ that the steps have passed.
 - [Frontend](../frontend/README.md): UI/API responsibilities, current demo limits, component commands.
 - [Devnet](../devnet/README.md): Yaci DevKit lifecycle and local connection variables.
 - [Agent instructions](../AGENTS.md): repository invariants and implementation workflow.
-- [Legacy source archive](../legacy-source/ADA-Escrow/README.md): provenance only; archived files are not build inputs.

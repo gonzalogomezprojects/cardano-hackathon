@@ -4,16 +4,21 @@ This repository contains the Escrow ADA/USD MVP, built on a scaffold generated w
 
 ## Source provenance
 
-The migration was based on public upstream [`exauherrera/ADA-Escrow`](https://github.com/exauherrera/ADA-Escrow) at
-`4ce00518dcc8f26dbcd5e97cfbe621798501feed` (79 files). The application,
-browser extension, and scripts now live under `frontend/`; many migrated files
-remain byte-identical. The upstream Aiken source and blueprint are retained in
-`legacy-source/ADA-Escrow/` for reference. The contract and extension ZIPs match
-their upstream files byte-for-byte. This is an adjusted migration, not a claim
-that the whole upstream repository was copied literally: two obsolete generated
-TypeScript embeds are no longer used, the shared blueprint is generated from
-the active Aiken source, and the oracle publisher workflow is renamed
-`.disabled`.
+This repository uses and adapts code from the public project
+[`exauherrera/ADA-Escrow`](https://github.com/exauherrera/ADA-Escrow), shared by
+a team member. The source snapshot used was commit
+`4ce00518dcc8f26dbcd5e97cfbe621798501feed` (79 upstream files), which predates
+this hackathon. During the hackathon, a team member adapted parts of that code
+for this repository. Some frontend, extension, and script files remain
+byte-identical to the source; the original project is linked above rather than
+vendored into this repository. Only functionality newly developed for the
+hackathon should be presented as new work.
+
+This is an adapted codebase, not a claim that the whole upstream repository was
+copied literally. Obsolete generated TypeScript embeds are not used; the shared
+blueprint is generated from this repository's active Aiken source. The oracle
+publisher workflow is available as a manual GitHub Actions workflow and has no
+schedule.
 
 See the [service escrow pitch deck](output/pdf/ada-escrow-service-pitch.pdf) for
 the product flow, proposed business model, risks, and current readiness.

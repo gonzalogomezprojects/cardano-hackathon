@@ -9,8 +9,8 @@
 
 - The active validator is in **on-chain/validators/escrow.ak**.
 - Its build output is the generated CIP-57 blueprint at **blueprint/plutus.json**.
-  Do not use the archived upstream blueprint or import Aiken source into the
-  frontend.
+  Do not use a blueprint from the upstream project; build from the active Aiken
+  source, and do not import Aiken source into the frontend.
 - Browser-safe transaction builders belong to the built **cardano-off-chain**
   package. Keep component boundaries intact; do not import **off-chain/src/**.
 - The current UI state, sample balances, price shocks, and confirmation text

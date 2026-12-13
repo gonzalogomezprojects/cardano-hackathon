@@ -39,7 +39,6 @@ cardano/
 ├── devnet/                     # Yaci DevKit — local throwaway chain
 ├── blueprint/                  # CIP-57 Plutus blueprint (plutus.json lands here after on-chain build)
 ├── docs/                       # Documentation index, product/protocol specs, runbooks, and integration notes
-├── legacy-source/              # Archived upstream reference; never used as build input
 └── README.md
 ```
 
