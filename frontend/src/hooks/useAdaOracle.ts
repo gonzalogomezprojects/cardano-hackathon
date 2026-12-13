@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { OracleSnapshot } from '../types/escrow';
 import { PROTOCOL_CONSTANTS } from '../data/escrowMath';
 
-const DEFAULT_ADA_PRICE = 0.684;
+const DEFAULT_ADA_PRICE = 0.124;
 const MAX_HISTORY_POINTS = 28;
 
 
@@ -29,9 +29,19 @@ export function useAdaOracle() {
   const prevEffectiveRef = useRef<number>(DEFAULT_ADA_PRICE);
   const [lastDirection, setLastDirection] = useState<'up' | 'down' | 'flat'>('flat');
   const wsActiveRef = useRef<boolean>(false);
+  // True while the on-chain oracle value is fresh: it is the number the validator reads,
+  // so market feeds must not overwrite it.
+  const onChainFreshRef = useRef<boolean>(false);
 
   const applyIncomingPrice = useCallback(
-    (nextPrice: number, nextChange24h: number | null, feedSource: string, viaStream: boolean) => {
+    (
+      nextPrice: number,
+      nextChange24h: number | null,
+      feedSource: string,
+      viaStream: boolean,
+      onChain?: { updatedAtIso: string }
+    ) => {
+      if (!onChain && onChainFreshRef.current) return;
       const rounded = Number(nextPrice.toFixed(4));
       if (!Number.isFinite(rounded) || rounded <= 0) return;
 
@@ -49,7 +59,7 @@ export function useAdaOracle() {
       if (viaStream) {
         setIsRealtimeStream(true);
       }
-      setUpdatedAt(new Date().toISOString());
+      setUpdatedAt(onChain?.updatedAtIso ?? new Date().toISOString());
       setRecentHistory((prev) => {
         if (prev.length > 0 && prev[prev.length - 1] === rounded && prev.length >= 2) {
           return prev;
@@ -80,7 +90,7 @@ export function useAdaOracle() {
         const open = Number(pairData?.o);
         if (Number.isFinite(last) && last > 0) {
           const pct = Number.isFinite(open) && open > 0 ? ((last - open) / open) * 100 : null;
-          applyIncomingPrice(last, pct, 'Kraken Spot · Oráculo CIP-31', false);
+          applyIncomingPrice(last, pct, 'Kraken Spot · referencia de mercado', false);
           setIsRefreshing(false);
           return;
         }
@@ -102,7 +112,7 @@ export function useAdaOracle() {
         const json = await response.json();
         const price = Number(json?.data?.amount);
         if (Number.isFinite(price) && price > 0) {
-          applyIncomingPrice(price, null, 'Coinbase Spot · Oráculo CIP-31', false);
+          applyIncomingPrice(price, null, 'Coinbase Spot · referencia de mercado', false);
           setIsRefreshing(false);
           return;
         }
@@ -126,7 +136,7 @@ export function useAdaOracle() {
         const price = Number(json?.cardano?.usd);
         const pct = Number(json?.cardano?.usd_24h_change ?? 0);
         if (Number.isFinite(price) && price > 0) {
-          applyIncomingPrice(price, pct, 'CoinGecko Feed · Oráculo CIP-31', false);
+          applyIncomingPrice(price, pct, 'CoinGecko · referencia de mercado', false);
           setIsRefreshing(false);
           return;
         }
@@ -146,16 +156,29 @@ export function useAdaOracle() {
     const fetchOnChainOracle = async () => {
       try {
         const res = await fetch('/api/oracle/latest');
-        if (!res.ok || cancelled) return;
+        if (cancelled) return;
+        if (!res.ok) {
+          onChainFreshRef.current = false;
+          return;
+        }
         const data = await res.json();
         if (typeof data?.utxoRef === 'string') {
           setLiveOracleUtxoRef(data.utxoRef);
         }
-        if (typeof data?.priceUsd === 'number' && data.priceUsd > 0 && data.isFresh) {
-          applyIncomingPrice(data.priceUsd, null, 'Cardano Preprod · Oráculo CIP-31 (On-Chain)', false);
+        const isFresh = typeof data?.priceUsd === 'number' && data.priceUsd > 0 && data.isFresh === true;
+        onChainFreshRef.current = isFresh;
+        if (isFresh) {
+          applyIncomingPrice(
+            data.priceUsd,
+            null,
+            'Cardano Preprod · Oráculo CIP-31 (On-Chain)',
+            false,
+            { updatedAtIso: typeof data.updatedAt === 'string' ? data.updatedAt : new Date().toISOString() }
+          );
         }
       } catch {
         // Fallback silencioso a feeds públicos
+        onChainFreshRef.current = false;
       }
     };
 
@@ -232,7 +255,7 @@ export function useAdaOracle() {
                     Number.isFinite(open24h) && open24h > 0
                       ? ((price - open24h) / open24h) * 100
                       : null;
-                  applyIncomingPrice(price, pct, 'Coinbase Live WS · Oráculo CIP-31', true);
+                  applyIncomingPrice(price, pct, 'Coinbase Live WS · referencia de mercado', true);
                 }
               }
             } catch {
@@ -285,7 +308,7 @@ export function useAdaOracle() {
                   applyIncomingPrice(
                     price,
                     Number.isFinite(pct) ? pct : null,
-                    'Kraken Live WS · Oráculo CIP-31',
+                    'Kraken Live WS · referencia de mercado',
                     true
                   );
                 }
